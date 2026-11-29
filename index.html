@@ -106,14 +106,14 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   // GANTI KUNCI SUPABASE DI SINI
-  const supabaseUrl = "https://ldprknmhotwtzryotqtp.supabase.co";
-  const supabaseKey = "sb_publishable_iv2UTmzcgnEgaQEk0U_xyA_Ovayt4Z_";
+  const supabaseUrl = "PASTE_PROJECT_URL_ANDA_DI_SINI";
+  const supabaseKey = "PASTE_PUBLISHABLE_KEY_ANDA_DI_SINI";
   const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
   let currentUser = null;
   let allQuestions = [];
   let activeAspect = "";
-  let answersCache = {}; // Menyimpan jawaban sementara di browser
+  let answersCache = {}; 
 
   // ==========================================
   // LOGIKA LOGIN
@@ -132,8 +132,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     } else {
       msg.innerText = "";
       currentUser = data;
-      
-      // Simpan sesi login
       localStorage.setItem('asr_user', JSON.stringify(data)); 
       
       if (data.role === 'admin') {
@@ -146,13 +144,36 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       document.getElementById('welcome-name').innerText = data.username;
       document.getElementById('user-role').innerText = "Role: " + data.role;
       
-      // Ambil data pertanyaan
       fetchQuestions();
     }
   }
 
   // ==========================================
-  // MEMUAT PERTANYAAN DARI DATABASE
+  // CEK SESI SAAT REFRESH (LOGIN & FORM)
+  // ==========================================
+  document.addEventListener('DOMContentLoaded', () => {
+      const savedUser = localStorage.getItem('asr_user');
+      
+      if (savedUser) {
+          const user = JSON.parse(savedUser);
+          
+          if (user.role === 'admin') {
+              window.location.href = 'admin.html';
+              return;
+          }
+          
+          currentUser = user;
+          document.getElementById('screen-login').classList.add('hidden');
+          document.getElementById('screen-app').classList.remove('hidden');
+          document.getElementById('welcome-name').innerText = user.username;
+          document.getElementById('user-role').innerText = "Role: " + user.role;
+          
+          fetchQuestions(); 
+      }
+  });
+
+  // ==========================================
+  // MEMUAT PERTANYAAN
   // ==========================================
   async function fetchQuestions() {
     const container = document.getElementById('aspect-container');
@@ -167,24 +188,22 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     
     allQuestions = data;
     renderDashboard();
-    
-    // Cek jika user me-refresh saat sedang mengisi form
+
+    // Kembalikan ke halaman form jika sebelumnya me-refresh saat mengisi
     const savedAspect = localStorage.getItem('active_aspect');
     if (savedAspect) {
         openAspect(savedAspect);
+    }
   }
 
   // ==========================================
-  // RENDER DASHBOARD (12 ASPEK)
+  // RENDER DASHBOARD
   // ==========================================
   function renderDashboard() {
     const container = document.getElementById('aspect-container');
     container.innerHTML = ''; 
 
-    // Ambil daftar aspek unik
     const uniqueAspects = [...new Set(allQuestions.map(q => q.aspect))];
-
-    // Ikon emoji (bisa diganti gambar nanti)
     const icons = ["⚡", "🧩", "👟", "🌊", "🔥", "🏆", "🕌", "⛺", "🏛️", "🚗", "🛣️", "🏢"];
 
     uniqueAspects.forEach((aspect, index) => {
@@ -199,11 +218,11 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   }
 
   // ==========================================
-  // MEMBUKA HALAMAN SURVEY ASPEK TERTENTU
+  // BUKA HALAMAN SURVEY
   // ==========================================
   function openAspect(aspectTitle) {
     activeAspect = aspectTitle;
-    localStorage.setItem('active_aspect', aspectTitle);
+    localStorage.setItem('active_aspect', aspectTitle); // Simpan status aspek
     
     document.getElementById('view-dashboard').classList.add('hidden');
     document.getElementById('view-survey').classList.remove('hidden');
@@ -213,25 +232,21 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     const container = document.getElementById('survey-form-container');
     container.innerHTML = '';
 
-    // Filter pertanyaan hanya untuk aspek yang diklik
     const aspectQuestions = allQuestions.filter(q => q.aspect === aspectTitle);
 
     let currentSub = '';
     let isPanelOpen = false;
 
     aspectQuestions.forEach(q => {
-      // Render Sub-Aspek jika berubah
       if (q.sub_aspect !== currentSub) {
-        if (isPanelOpen) container.innerHTML += `</div></div>`; // Tutup panel sebelumnya
-        
+        if (isPanelOpen) container.innerHTML += `</div></div>`; 
         currentSub = q.sub_aspect;
         container.innerHTML += `<div class="panel"><div class="sub-title">${currentSub}</div>`;
         isPanelOpen = true;
       }
 
-      // Render Input
       let inputHtml = '';
-      const savedAns = answersCache[q.code] || ""; // Cek cache
+      const savedAns = answersCache[q.code] || "";
 
       if (q.type === 'text') {
         inputHtml = `<input type="text" id="inp-${q.code}" value="${savedAns}" placeholder="Ketik jawaban..." onchange="saveToCache('${q.code}', this.value)">`;
@@ -246,7 +261,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
         inputHtml += `</div><input type="hidden" id="inp-${q.code}" value="${savedAns}">`;
       }
 
-      // Gabungkan HTML
       container.innerHTML += `
         <div class="q">
           <div class="qhead"><span class="code">${q.code}</span><span class="qtext">${q.question_text}</span></div>
@@ -255,14 +269,12 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       `;
     });
 
-    // Tutup panel terakhir jika masih terbuka
     if (isPanelOpen) container.innerHTML += `</div></div>`;
-    
     window.scrollTo(0, 0);
   }
 
   // ==========================================
-  // PENYIMPANAN SEMENTARA & JAWABAN
+  // JAWABAN & PENYIMPANAN
   // ==========================================
   function pickChoice(code, val, btn) {
     const container = btn.parentElement;
@@ -277,20 +289,16 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   }
 
   function backToDashboard() {
-    localStorage.removeItem('active_aspect'); 
+    localStorage.removeItem('active_aspect'); // Hapus status aspek
     document.getElementById('view-survey').classList.add('hidden');
     document.getElementById('view-dashboard').classList.remove('hidden');
   }
 
-  // ==========================================
-  // SIMPAN JAWABAN KE DATABASE
-  // ==========================================
   async function submitCurrentAspect() {
     const msg = document.getElementById('submit-msg');
     msg.innerText = "Menyimpan data aspek ini...";
     msg.style.color = "var(--navy)";
     
-    // Ambil jawaban dari soal-soal di aspek ini saja
     const aspectQuestions = allQuestions.filter(q => q.aspect === activeAspect);
     let answersToSave = {};
     
@@ -299,7 +307,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       if(el) answersToSave[q.code] = el.value;
     });
 
-    // Simpan ke tabel responses
     const { error } = await supabaseClient.from('responses').insert([{ 
         username: currentUser.username, 
         aspect: activeAspect, 
@@ -311,40 +318,16 @@ main{padding:20px 16px;max-width:900px;margin:auto}
         msg.style.color = "red"; 
     } else { 
         msg.innerText = "Jawaban aspek ini berhasil disimpan!"; 
-        msg.style.color = "var(--green)"; 
+        msg.style.color = "green"; 
         window.scrollTo(0,0);
     }
   }
 
   function handleLogout() {
     localStorage.removeItem('asr_user');
+    localStorage.removeItem('active_aspect');
     window.location.reload();
   }
-    // ==========================================
-  // CEK SESI LOGIN SAAT HALAMAN DI-REFRESH
-  // ==========================================
-  document.addEventListener('DOMContentLoaded', () => {
-      const savedUser = localStorage.getItem('asr_user');
-      
-      if (savedUser) {
-          const user = JSON.parse(savedUser);
-          
-          // Jika yang login admin, kembalikan ke halaman admin
-          if (user.role === 'admin') {
-              window.location.href = 'admin.html';
-              return;
-          }
-          
-          // Jika user biasa, langsung buka dashboard
-          currentUser = user;
-          document.getElementById('screen-login').classList.add('hidden');
-          document.getElementById('screen-app').classList.remove('hidden');
-          document.getElementById('welcome-name').innerText = user.username;
-          document.getElementById('user-role').innerText = "Role: " + user.role;
-          
-          fetchQuestions(); // Tarik data soal dari database
-      }
-  });
 </script>
 </body>
 </html>
