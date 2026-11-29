@@ -167,6 +167,11 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     
     allQuestions = data;
     renderDashboard();
+    
+    // Cek jika user me-refresh saat sedang mengisi form
+    const savedAspect = localStorage.getItem('active_aspect');
+    if (savedAspect) {
+        openAspect(savedAspect);
   }
 
   // ==========================================
@@ -198,6 +203,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   // ==========================================
   function openAspect(aspectTitle) {
     activeAspect = aspectTitle;
+    localStorage.setItem('active_aspect', aspectTitle);
     
     document.getElementById('view-dashboard').classList.add('hidden');
     document.getElementById('view-survey').classList.remove('hidden');
@@ -271,6 +277,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   }
 
   function backToDashboard() {
+    localStorage.removeItem('active_aspect'); 
     document.getElementById('view-survey').classList.add('hidden');
     document.getElementById('view-dashboard').classList.remove('hidden');
   }
