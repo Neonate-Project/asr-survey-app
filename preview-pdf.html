@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Preview Laporan PDF ASR</title>
+<style>
+    body { background: #525659; margin: 0; padding: 40px; display: flex; justify-content: center; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    
+    /* Simulasi Kertas A4 */
+    .paper { width: 210mm; min-height: 297mm; background: #fff; padding: 20mm; box-shadow: 0 10px 30px rgba(0,0,0,0.5); box-sizing: border-box; }
+    
+    /* CSS ini sama persis dengan yang ada di index.html */
+    .pdf-header { text-align: center; border-bottom: 2px solid #123D52; padding-bottom: 20px; margin-bottom: 30px; }
+    .pdf-header h1 { margin: 0 0 10px 0; color: #123D52; font-size: 24px; }
+    .pdf-header p { margin: 5px 0; color: #444; font-size: 13px; }
+    
+    .pdf-section { margin-bottom: 25px; }
+    .pdf-section-title { font-size: 16px; font-weight: bold; color: #123D52; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 15px; }
+    
+    .pdf-q-item { margin-bottom: 15px; }
+    .pdf-q-text { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+    .pdf-q-answer { font-size: 13px; color: #444; padding-left: 10px; border-left: 2px solid #26A6B2; line-height: 1.5; margin-bottom: 5px;}
+    
+    .pdf-footer { text-align: center; margin-top: 40px; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+
+    <div class="paper">
+        <div class="pdf-header">
+            <h1>Laporan Hasil Observasi ASR</h1>
+            <p>Responden: <strong>Ahmad Fauzi</strong></p>
+            <p>Tanggal Survey: 20 Mei 2024 | Lokasi: Bumi Perkemahan Cibubur</p>
+            <p>Dicetak pada: 21 Mei 2024, 10:00</p>
+        </div>
+
+        <div class="pdf-section">
+            <div class="pdf-section-title">01. Energizing</div>
+            
+            <div class="pdf-q-item">
+                <div class="pdf-q-text">Di mana lokasi yang dapat digunakan untuk Team Building?</div>
+                <div class="pdf-q-answer">Lapangan utama di sebelah utara sangat luas dan rata, cocok untuk kegiatan outdoor.</div>
+            </div>
+            
+            <div class="pdf-q-item">
+                <div class="pdf-q-text">Apakah area memiliki pembatas atau jalur evakuasi?</div>
+                <div class="pdf-q-answer">Ada pembatas alami berupa sungai, namun jalur evakuasi kurang jelas.</div>
+            </div>
+
+            <h4 style="margin: 10px 0 5px 0; font-size: 14px; color: #555;">Catatan Tambahan</h4>
+            <div class="pdf-q-answer">1. Perlu penambahan papan petunjuk arah.</div>
+            <div class="pdf-q-answer">2. Sound system di area ini agak kurang jernih.</div>
+        </div>
+
+        <div class="pdf-section">
+            <div class="pdf-section-title">02. Team Building</div>
+            
+            <div class="pdf-q-item">
+                <div class="pdf-q-text">Apakah arah angin berpotensi membawa asap?</div>
+                <div class="pdf-q-answer">Angin bertiup dari arah timur, asap akan terbawa jauh dari area tenda.</div>
+            </div>
+        </div>
+
+        <div class="pdf-footer">
+            Dicetak melalui ASR Survey App (Beta)
+        </div>
+    </div>
+
+</body>
+</html>
