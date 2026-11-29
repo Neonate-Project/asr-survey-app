@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123D52">
 <title>ASR Survey App</title>
+<!-- Library untuk cetak PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 :root{--navy:#123D52;--navy2:#1D5668;--cyan:#26A6B2;--cyan2:#DDF4F3;--gold:#D5A24A;--bg:#F2F6F7;--ink:#20343D;--muted:#71838A;--line:#E2EAEC;--shadow:0 8px 24px rgba(18,61,82,.08)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer}
@@ -25,18 +27,65 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 .aspect-icon-img {width: 80px; height: 80px; object-fit: contain; margin-bottom:12px;}
 .aspect-title {font-weight:800; color:var(--navy); font-size:14px;}
 
-/* Sub-Aspect & Questions */
+/* Sub-Aspect Grid & Progress */
+.progress-container {background:#fff; border:1px solid var(--line); border-radius:12px; padding:15px 20px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 8px rgba(0,0,0,0.02);}
+.progress-text {font-size:14px; font-weight:800; color:var(--navy);}
+.progress-bar-bg {flex:1; height:8px; background:var(--line); border-radius:4px; margin:0 15px; overflow:hidden;}
+.progress-bar-fill {height:100%; background:var(--cyan); width:0%; transition:width 0.3s ease;}
+.badge-optional {background:var(--cyan2); color:var(--navy); font-size:11px; font-weight:800; padding:4px 10px; border-radius:20px;}
+
+.sub-aspect-grid {display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:25px;}
+@media(min-width:700px){ .sub-aspect-grid {gap:20px;} }
+.sub-card {background:transparent; border:1px solid transparent; border-radius:15px; padding:15px 5px; text-align:center; cursor:pointer; transition:0.2s; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.sub-card:hover {background:#fff; box-shadow:0 4px 15px rgba(0,0,0,0.05);}
+.sub-card.active {background:#fff; border-color:var(--cyan); box-shadow:0 4px 15px rgba(38,166,178,0.1);}
+.sub-icon {width: 60px; height: 60px; object-fit: contain; margin-bottom:10px;}
+@media(min-width:700px){ .sub-icon {width: 80px; height: 80px;} }
+.sub-title {font-weight:800; color:var(--navy); font-size:12px; line-height:1.2; word-wrap:break-word;}
+@media(min-width:700px){ .sub-title {font-size:14px;} }
+
+/* Floating Back Button */
+.floating-back {position:fixed; top:80px; left:20px; z-index:100; background:rgba(255,255,255,0.9); backdrop-filter:blur(10px); border:1px solid var(--line); box-shadow:0 4px 12px rgba(0,0,0,0.1); border-radius:50px; padding:10px 20px; font-size:13px; font-weight:800; color:var(--navy); display:flex; align-items:center; gap:8px; transition:0.2s;}
+.floating-back:hover {background:#fff; box-shadow:0 6px 16px rgba(0,0,0,0.15); transform:translateY(-2px);}
+@media(min-width:700px){ .floating-back {left:calc(50% - 450px);} }
+
+/* Panel & Questions */
 .panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;margin:15px 0;box-shadow:var(--shadow)}
-.sub-title{font-size:14px;font-weight:800;background:#e9f7f6;color:var(--navy);padding:8px 12px;border-radius:8px;display:inline-block;margin-bottom:15px}
 .q{padding:15px 0;border-bottom:1px dashed #edf1f2}.q:last-child{border-bottom:0}
 .qhead{display:flex;gap:9px;align-items:flex-start;margin-bottom:10px}.code{background:var(--cyan2);color:var(--cyan);font-weight:800;font-size:11px;padding:4px 8px;border-radius:6px;}.qtext{font-size:14px;line-height:1.5;font-weight:600}
 .qcontrol input[type=text],.qcontrol input[type=number],.qcontrol textarea,.field input{width:100%;border:1px solid #dce6e8;border-radius:10px;padding:12px;background:#fbfdfd;color:var(--ink);outline:none;transition:0.2s}.qcontrol input:focus, .qcontrol textarea:focus {border-color: var(--cyan); background: #fff;}.qcontrol textarea{min-height:80px;resize:vertical}
 .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px;}.choice-btn{background:#fff;border:1px solid #dce6e8;border-radius:20px;padding:8px 16px;font-size:13px;color:#52656d;transition:0.15s;}.choice-btn:hover{background:#f2f6f7;}.choice-btn.active{background:var(--cyan2);border-color:var(--cyan);color:var(--navy);font-weight:700;box-shadow:0 2px 6px rgba(38,166,178,.2);}
 
-.btn{border:0;border-radius:12px;background:var(--cyan);color:#fff;font-weight:800;padding:14px 20px;font-size:15px;transition:0.2s;}.btn:active{transform:scale(0.98);}.btn.gold{background:var(--gold);}.btn.secondary{background:#e8f0f2;color:var(--navy);}
+/* Notes & Photos */
+.notes-wrap textarea{width:100%;min-height:170px;border:1px solid #dce6e8;border-radius:10px;padding:12px;background:#fbfdfd;outline:none;resize:vertical}
+.notes-wrap textarea:focus{border-color:var(--cyan);background:#fff}
+.photo-grid {display:grid; grid-template-columns:repeat(auto-fill, minmax(95px, 1fr)); gap:10px; margin-top:12px;}
+.photo-item {position:relative; border-radius:10px; overflow:hidden; aspect-ratio:1; background:#eef3f4;}
+.photo-item img {width:100%; height:100%; object-fit:cover; display:block;}
+.photo-item .remove {position:absolute; top:5px; right:5px; background:rgba(0,0,0,.6); color:#fff; border:0; border-radius:50%; width:24px; height:24px; font-size:14px; line-height:1; display:grid; place-items:center;}
+.upload-btn {display:block; width:100%; padding:14px; margin-top:12px; border:2px dashed var(--cyan); background:#f0fafb; border-radius:12px; color:var(--cyan); font-weight:800; font-size:14px;}
+.upload-btn:hover {background:#e0f5f6;}
+.upload-btn:disabled {opacity:.5; cursor:not-allowed;}
+.photo-help {font-size:12px; color:var(--muted); margin:0 0 4px;}
+
+/* Buttons */
+.btn{border:0;border-radius:12px;background:var(--cyan);color:#fff;font-weight:800;padding:14px 20px;font-size:15px;transition:0.2s;}.btn:active{transform:scale(0.98);}.btn:disabled{opacity:.6;cursor:not-allowed;}.btn.gold{background:var(--gold);}.btn.secondary{background:#e8f0f2;color:var(--navy);}
+.btn-pdf {background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:20px; width:100%;}
 .loginwrap{min-height:100vh;display:grid;place-items:center;padding:22px;background: linear-gradient(rgba(5,25,31,.6), rgba(5,25,31,.6)), url('background.jpg') center/cover no-repeat; background-color: var(--navy);}
 .login{width:min(420px,100%);background:white;border-radius:24px;padding:25px;box-shadow:0 25px 60px #071d2a55}.login h1{font-size:24px;text-align:center}.login .field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;}
 .danger{color:#b34b4b}
+
+/* PDF Template Styles (Hidden, only used for generation) */
+#pdf-template { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; line-height: 1.6; padding: 20px; background: #fff; }
+.pdf-header { text-align: center; border-bottom: 2px solid #123D52; padding-bottom: 20px; margin-bottom: 30px; }
+.pdf-header h1 { margin: 0 0 10px 0; color: #123D52; font-size: 24px; }
+.pdf-header p { margin: 0; color: #666; font-size: 14px; }
+.pdf-section { margin-bottom: 25px; page-break-inside: avoid; }
+.pdf-section-title { font-size: 16px; font-weight: bold; color: #123D52; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 15px; }
+.pdf-q-item { margin-bottom: 15px; }
+.pdf-q-text { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.pdf-q-answer { font-size: 13px; color: #444; padding-left: 10px; border-left: 2px solid #26A6B2; }
+.pdf-q-empty { color: #999; font-style: italic; }
 </style>
 </head>
 <body>
@@ -49,7 +98,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     </div>
     <h1>Survey App</h1>
     <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px;">Masuk untuk melanjutkan.</p>
-    
     <div class="field">
       <label>Nama Pengguna</label>
       <input type="text" id="username" placeholder="Ketik nama Anda">
@@ -63,7 +111,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   </div>
 </div>
 
-<!-- HALAMAN 2: APLIKASI (DASHBOARD & SURVEY) -->
+<!-- HALAMAN 2: APLIKASI -->
 <div id="screen-app" class="app hidden">
   <div class="topbar">
     <div class="toprow">
@@ -78,166 +126,206 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       <div class="welcome">
         <span class="eyebrow">Dashboard Observasi</span>
         <h1 id="welcome-name" style="margin-bottom: 10px;">Hai, Responden!</h1>
-        <p id="user-jobdesc" style="color:#fff; font-size:13px; line-height:1.6; background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; border-left: 4px solid var(--cyan);">
-            <!-- Jobdesc akan dimuat di sini -->
-        </p>
+        <p id="user-jobdesc" style="color:#fff; font-size:13px; line-height:1.6; background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; border-left: 4px solid var(--cyan);"></p>
       </div>
+      
       <h3 style="margin-top:25px; color:var(--navy);">Pilih Aspek yang Akan Diisi:</h3>
-      <div id="aspect-container" class="grid-aspects">
-          <!-- Kartu Aspek akan muncul di sini -->
-      </div>
+      <div id="aspect-container" class="grid-aspects"></div>
+
+      <!-- TOMBOL CETAK PDF -->
+      <button class="btn btn-pdf" onclick="generatePDF()" id="btn-pdf">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        Cetak Laporan PDF
+      </button>
     </div>
 
     <!-- TAMPILAN FORM SURVEY -->
     <div id="view-survey" class="hidden">
-      <button class="btn secondary" onclick="backToDashboard()" style="margin-bottom:15px; padding:8px 15px; font-size:13px;">&larr; Kembali ke Dashboard</button>
-      <h2 id="current-aspect-title" style="color:var(--navy); border-bottom:2px solid var(--cyan); padding-bottom:10px; margin-bottom:20px;"></h2>
+      <button class="floating-back" onclick="backToDashboard()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Dashboard
+      </button>
+
+      <h2 id="current-aspect-title" style="color:var(--navy); border-bottom:2px solid var(--cyan); padding-bottom:10px; margin-bottom:20px; margin-top:10px;"></h2>
       
-      <div id="survey-form-container">
-          <!-- Soal-soal aspek terpilih akan muncul di sini -->
+      <!-- Progress Bar -->
+      <div class="progress-container">
+        <div class="progress-text" id="progress-text">0 / 0 pertanyaan terisi</div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+        <div class="badge-optional">Opsional</div>
       </div>
-      
+
+      <!-- Grid Sub Aspek -->
+      <div id="sub-aspect-container" class="sub-aspect-grid"></div>
+
+      <!-- Panel Konten (Soal / Catatan / Foto) -->
+      <div id="sub-panel-container"></div>
+
       <div style="margin-top:30px;">
-        <button class="btn gold" onclick="submitCurrentAspect()" style="width:100%;">Simpan Jawaban Aspek Ini</button>
+        <button class="btn gold" id="submit-aspect-btn" onclick="submitCurrentAspect()" style="width:100%;">Simpan Jawaban Aspek Ini</button>
       </div>
       <p id="submit-msg" style="text-align:center; margin-top:10px; font-weight:bold;"></p>
     </div>
   </main>
 </div>
 
+<!-- TEMPLATE TERSEMBUNYI UNTUK PDF -->
+<div id="pdf-template" class="hidden"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   // ==========================================
-  // GANTI KUNCI SUPABASE DI SINI
+  // KONFIGURASI
   // ==========================================
   const supabaseUrl = "https://ldprknmhotwtzryotqtp.supabase.co";
   const supabaseKey = "sb_publishable_iv2UTmzcgnEgaQEk0U_xyA_Ovayt4Z_";
   const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
+  const PHOTO_BUCKET = 'survey-photos';
+  const PHOTO_MAX = 5;
+  const PHOTO_MAX_DIM = 1280;
+  const PHOTO_QUALITY = 0.75;
+
   let currentUser = null;
   let allQuestions = [];
   let activeAspect = "";
-  let answersCache = {}; 
+  let activeSubTab = ""; // Menyimpan tab sub-aspek yang sedang aktif
+  let answersCache = {};
+  let notesCache = {};
+  let photosCache = {};
+  let persistTimer = null;
+
+  // Mapping Ikon PNG. 
+  // PASTIKAN Anda menaruh file PNG dengan nama ini di folder yang sama dengan index.html
+  const subAspectIcons = {
+    "Catatan Lain": "icon-catatan.png",
+    "Dokumentasi": "icon-dokumentasi.png"
+    // Jika ada sub-aspek database yang ingin dikustom, tambahkan di sini:
+    // "Fasilitas dan kondisi": "icon-fasilitas.png"
+  };
+  const defaultSubIcon = "icon-default.png"; // Ikon fallback jika tidak ada di mapping
 
   // ==========================================
-  // LOGIKA LOGIN & JOB DESC
+  // HELPERS
+  // ==========================================
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function parseOptions(opts) {
+    if (Array.isArray(opts)) return opts;
+    if (typeof opts === 'string') {
+      try { const p = JSON.parse(opts); return Array.isArray(p) ? p : []; } catch(e) { return []; }
+    }
+    return [];
+  }
+
+  // ==========================================
+  // DRAFT PERSISTENCE
+  // ==========================================
+  function draftKey() { return 'asr_draft_' + (currentUser ? currentUser.username : 'guest'); }
+  function schedulePersist() {
+    clearTimeout(persistTimer);
+    persistTimer = setTimeout(saveDraft, 400);
+  }
+  function saveDraft() {
+    try {
+      localStorage.setItem(draftKey(), JSON.stringify({ answers: answersCache, notes: notesCache, photos: photosCache }));
+    } catch(e) {}
+  }
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(draftKey());
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      answersCache = d.answers || {};
+      notesCache = d.notes || {};
+      photosCache = d.photos || {};
+    } catch(e) {}
+  }
+
+  // ==========================================
+  // LOGIN & SESI
   // ==========================================
   async function handleLogin() {
     const user = document.getElementById('username').value;
     const pass = document.getElementById('password').value;
     const msg = document.getElementById('login-msg');
-
+    const btn = document.getElementById('loginBtn');
     if (!user || !pass) { msg.innerText = "Isi nama dan password!"; return; }
 
+    btn.disabled = true;
     const { data, error } = await supabaseClient.from('users').select('*').eq('username', user).eq('password', pass).single();
+    btn.disabled = false;
 
     if (error || !data) {
       msg.innerText = "Login gagal! Periksa nama/password.";
     } else {
       msg.innerText = "";
       currentUser = data;
-      localStorage.setItem('asr_user', JSON.stringify(data)); 
-      
-      if (data.role === 'admin') {
-          window.location.href = 'admin.html'; 
-          return;
-      }
-
-      document.getElementById('screen-login').classList.add('hidden');
-      document.getElementById('screen-app').classList.remove('hidden');
-      
-      // Tampilkan Sapaan & Jobdesc
-      document.getElementById('welcome-name').innerText = "Hai " + data.username + ",";
-      const job = data.jobdesc ? data.jobdesc : "Peserta Survey";
-      document.getElementById('user-jobdesc').innerHTML = `Dalam kegiatan ini tugas kamu adalah <strong>${job}</strong>. Selamat beraktivitas!`;
-      
-      fetchQuestions();
+      localStorage.setItem('asr_user', JSON.stringify(data));
+      if (data.role === 'admin') { window.location.href = 'admin.html'; return; }
+      showApp();
     }
   }
 
-  // ==========================================
-  // CEK SESI SAAT REFRESH (LOGIN & FORM)
-  // ==========================================
   document.addEventListener('DOMContentLoaded', () => {
       const savedUser = localStorage.getItem('asr_user');
-      
       if (savedUser) {
           const user = JSON.parse(savedUser);
-          
-          if (user.role === 'admin') {
-              window.location.href = 'admin.html';
-              return;
-          }
-          
+          if (user.role === 'admin') { window.location.href = 'admin.html'; return; }
           currentUser = user;
-          document.getElementById('screen-login').classList.add('hidden');
-          document.getElementById('screen-app').classList.remove('hidden');
-          
-          document.getElementById('welcome-name').innerText = "Hai " + user.username + ",";
-          const job = user.jobdesc ? user.jobdesc : "Peserta Survey";
-          document.getElementById('user-jobdesc').innerHTML = `Dalam kegiatan ini tugas kamu adalah <strong>${job}</strong>. Selamat beraktivitas!`;
-          
-          fetchQuestions(); 
+          showApp();
       }
   });
 
+  function showApp() {
+      document.getElementById('screen-login').classList.add('hidden');
+      document.getElementById('screen-app').classList.remove('hidden');
+      document.getElementById('welcome-name').innerText = "Hai " + currentUser.username + ",";
+      const job = currentUser.jobdesc ? currentUser.jobdesc : "Peserta Survey";
+      document.getElementById('user-jobdesc').innerHTML = `Dalam kegiatan ini tugas kamu adalah <strong>${escHtml(job)}</strong>. Selamat beraktivitas!`;
+      loadDraft();
+      fetchQuestions();
+  }
+
   // ==========================================
-  // MEMUAT PERTANYAAN
+  // MEMUAT PERTANYAAN & DASHBOARD
   // ==========================================
   async function fetchQuestions() {
     const container = document.getElementById('aspect-container');
     container.innerHTML = '<p style="text-align:center;grid-column:1/-1;">Memuat data aspek...</p>';
-
     const { data, error } = await supabaseClient.from('questions').select('*').order('id', { ascending: true });
-    
-    if (error) { 
-        alert("Gagal memuat data: " + error.message); 
-        return; 
-    }
+    if (error) { alert("Gagal memuat data: " + error.message); return; }
     
     allQuestions = data;
     renderDashboard();
 
     const savedAspect = localStorage.getItem('active_aspect');
-    if (savedAspect) {
-        openAspect(savedAspect);
-    }
+    if (savedAspect) openAspect(savedAspect);
   }
 
-  // ==========================================
-  // RENDER DASHBOARD DENGAN GAMBAR
-  // ==========================================
   function renderDashboard() {
     const container = document.getElementById('aspect-container');
-    container.innerHTML = ''; 
-
+    container.innerHTML = '';
     const uniqueAspects = [...new Set(allQuestions.map(q => q.aspect))];
-    
-    // Pemetaan Aspek ke file gambar
+
     const iconMap = {
-        "01. Energizing": "icon-01.png",
-        "02. Team Building": "icon-02.png",
-        "03. Tracking": "icon-03.png",
-        "04. River Flow": "icon-04.png",
-        "05. Campfire": "icon-05.png",
-        "06. Inagurasi": "icon-06.png",
-        "07. Muhasabah": "icon-07.png",
-        "08. Perkemahan": "icon-08.png",
-        "09. Pendopo / Kelas": "icon-09.png",
-        "10. Parkir": "icon-10.png",
-        "11. Akses Jalan": "icon-11.png",
-        "12. Manajemen Venue": "icon-12.png"
+        "01. Energizing": "icon-01.png", "02. Team Building": "icon-02.png", "03. Tracking": "icon-03.png",
+        "04. River Flow": "icon-04.png", "05. Campfire": "icon-05.png", "06. Inagurasi": "icon-06.png",
+        "07. Muhasabah": "icon-07.png", "08. Perkemahan": "icon-08.png", "09. Pendopo / Kelas": "icon-09.png",
+        "10. Parkir": "icon-10.png", "11. Akses Jalan": "icon-11.png", "12. Manajemen Venue": "icon-12.png"
     };
 
-    uniqueAspects.forEach((aspect, index) => {
-      const iconSrc = iconMap[aspect] || "icon-01.png"; // Fallback jika nama aspek beda
-      
-      container.innerHTML += `
-        <div class="aspect-card" onclick="openAspect('${aspect}')">
-          <img src="${iconSrc}" class="aspect-icon-img" alt="${aspect}">
-          <div class="aspect-title">${aspect}</div>
-        </div>
+    uniqueAspects.forEach(aspect => {
+      const iconSrc = iconMap[aspect] || "icon-01.png";
+      const card = document.createElement('div');
+      card.className = 'aspect-card';
+      card.onclick = () => openAspect(aspect);
+      card.innerHTML = `
+        <img src="${iconSrc}" class="aspect-icon-img" alt="${escHtml(aspect)}" onerror="this.src='logo.png'">
+        <div class="aspect-title">${escHtml(aspect)}</div>
       `;
+      container.appendChild(card);
     });
   }
 
@@ -247,71 +335,264 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   function openAspect(aspectTitle) {
     activeAspect = aspectTitle;
     localStorage.setItem('active_aspect', aspectTitle);
-    
     document.getElementById('view-dashboard').classList.add('hidden');
     document.getElementById('view-survey').classList.remove('hidden');
     document.getElementById('current-aspect-title').innerText = aspectTitle;
     document.getElementById('submit-msg').innerText = "";
-    
-    const container = document.getElementById('survey-form-container');
-    container.innerHTML = '';
 
     const aspectQuestions = allQuestions.filter(q => q.aspect === aspectTitle);
-
-    let currentSub = '';
-    let isPanelOpen = false;
-
+    const subAspects = [];
     aspectQuestions.forEach(q => {
-      if (q.sub_aspect !== currentSub) {
-        if (isPanelOpen) container.innerHTML += `</div></div>`; 
-        currentSub = q.sub_aspect;
-        container.innerHTML += `<div class="panel"><div class="sub-title">${currentSub}</div>`;
-        isPanelOpen = true;
-      }
-
-      let inputHtml = '';
-      const savedAns = answersCache[q.code] || "";
-
-      if (q.type === 'text') {
-        inputHtml = `<input type="text" id="inp-${q.code}" value="${savedAns}" placeholder="Ketik jawaban..." onchange="saveToCache('${q.code}', this.value)">`;
-      } else if (q.type === 'textarea') {
-        inputHtml = `<textarea id="inp-${q.code}" placeholder="Ketik keterangan..." onchange="saveToCache('${q.code}', this.value)">${savedAns}</textarea>`;
-      } else if (q.type === 'choice') {
-        inputHtml = `<div class="choices" id="chc-${q.code}">`;
-        q.options.forEach(opt => {
-          const isActive = (savedAns === opt) ? 'active' : '';
-          inputHtml += `<button class="choice-btn ${isActive}" onclick="pickChoice('${q.code}', '${opt}', this)">${opt}</button>`;
-        });
-        inputHtml += `</div><input type="hidden" id="inp-${q.code}" value="${savedAns}">`;
-      }
-
-      container.innerHTML += `
-        <div class="q">
-          <div class="qhead"><span class="code">${q.code}</span><span class="qtext">${q.question_text}</span></div>
-          <div class="qcontrol">${inputHtml}</div>
-        </div>
-      `;
+      if (q.sub_aspect && !subAspects.includes(q.sub_aspect)) subAspects.push(q.sub_aspect);
     });
 
-    if (isPanelOpen) container.innerHTML += `</div></div>`;
+    const tabs = [
+      ...subAspects.map(s => ({ type: 'sub', name: s, sub: s })),
+      { type: 'notes',  name: 'Catatan Lain' },
+      { type: 'photos', name: 'Dokumentasi' }
+    ];
+
+    // Render Grid Ikon
+    const gridContainer = document.getElementById('sub-aspect-container');
+    gridContainer.innerHTML = '';
+    tabs.forEach((t, i) => {
+      const iconSrc = subAspectIcons[t.name] || defaultSubIcon;
+      const card = document.createElement('div');
+      card.className = 'sub-card' + (i === 0 ? ' active' : '');
+      card.dataset.tabIndex = i;
+      card.onclick = () => showSubPanel(i);
+      card.innerHTML = `
+        <img src="${iconSrc}" class="sub-icon" alt="${t.name}" onerror="this.src='logo.png'">
+        <div class="sub-title">${t.name}</div>
+      `;
+      gridContainer.appendChild(card);
+    });
+
+    // Render Panel Konten
+    const panelContainer = document.getElementById('sub-panel-container');
+    panelContainer.innerHTML = '';
+    tabs.forEach((t, i) => {
+      const panel = document.createElement('div');
+      panel.className = 'subpanel' + (i === 0 ? ' active' : '');
+      panel.id = 'subpanel-' + i;
+      if (i !== 0) panel.style.display = 'none'; // Sembunyikan selain tab pertama
+      panel.innerHTML = renderSubPanelHtml(t, aspectQuestions);
+      panelContainer.appendChild(panel);
+    });
+
+    // Set default tab pertama
+    activeSubTab = tabs[0].name;
+    
+    // Restore notes & photos & update progress
+    restoreNotesAndPhotos(aspectTitle);
+    updateProgress();
     window.scrollTo(0, 0);
   }
 
+  function showSubPanel(i) {
+    document.querySelectorAll('.sub-card').forEach(c => c.classList.remove('active'));
+    document.querySelector(`.sub-card[data-tab-index="${i}"]`).classList.add('active');
+    
+    document.querySelectorAll('.subpanel').forEach(p => p.style.display = 'none');
+    const panel = document.getElementById('subpanel-' + i);
+    if (panel) panel.style.display = 'block';
+  }
+
+  function renderSubPanelHtml(tab, aspectQuestions) {
+    if (tab.type === 'sub') {
+      const qs = aspectQuestions.filter(q => q.sub_aspect === tab.sub);
+      let html = '';
+      qs.forEach(q => {
+        const savedAns = answersCache[q.code] || '';
+        let inputHtml = '';
+        if (q.type === 'text') {
+          inputHtml = `<input type="text" id="inp-${escHtml(q.code)}" value="${escHtml(savedAns)}" placeholder="Ketik jawaban..." oninput="saveToCache('${escHtml(q.code)}', this.value)">`;
+        } else if (q.type === 'textarea') {
+          inputHtml = `<textarea id="inp-${escHtml(q.code)}" placeholder="Tulis hasil pengamatan atau keterangan..." oninput="saveToCache('${escHtml(q.code)}', this.value)">${escHtml(savedAns)}</textarea>`;
+        } else if (q.type === 'choice') {
+          const opts = parseOptions(q.options);
+          inputHtml = `<div class="choices" id="chc-${escHtml(q.code)}">`;
+          opts.forEach(opt => {
+            const isActive = (savedAns === opt) ? 'active' : '';
+            inputHtml += `<button class="choice-btn ${isActive}" data-code="${escHtml(q.code)}" data-val="${escHtml(opt)}" onclick="pickChoice(this)">${escHtml(opt)}</button>`;
+          });
+          inputHtml += `</div><input type="hidden" id="inp-${escHtml(q.code)}" value="${escHtml(savedAns)}">`;
+        }
+        html += `
+          <div class="q">
+            <div class="qhead"><span class="code">${escHtml(q.code)}</span><span class="qtext">${escHtml(q.question_text)}</span></div>
+            <div class="qcontrol">${inputHtml}</div>
+          </div>
+        `;
+      });
+      return `<div class="panel">${html || '<p style="color:var(--muted);font-size:13px">Belum ada pertanyaan di sub-aspek ini.</p>'}</div>`;
+    }
+
+    if (tab.type === 'notes') {
+      return `
+        <div class="panel notes-wrap">
+          <label style="display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase">Catatan tambahan untuk aspek ini</label>
+          <textarea id="notes-input" placeholder="Tulis catatan bebas, temuan, atau hal penting di sini..." oninput="saveNotes(this.value)"></textarea>
+        </div>
+      `;
+    }
+
+    if (tab.type === 'photos') {
+      return `
+        <div class="panel">
+          <p class="photo-help">Maksimal ${PHOTO_MAX} foto. Foto otomatis dikompres.</p>
+          <div class="photo-grid" id="photo-grid"></div>
+          <input type="file" id="photo-input" accept="image/*" multiple style="display:none" onchange="handlePhotoUpload(event)">
+          <button class="upload-btn" id="photo-btn" onclick="document.getElementById('photo-input').click()">+ Tambah Foto</button>
+          <p id="photo-msg" style="font-size:12px;text-align:center;margin-top:8px"></p>
+        </div>
+      `;
+    }
+    return '';
+  }
+
   // ==========================================
-  // JAWABAN & PENYIMPANAN
+  // PROGRESS BAR
   // ==========================================
-  function pickChoice(code, val, btn) {
+  function updateProgress() {
+    const aspectQuestions = allQuestions.filter(q => q.aspect === activeAspect);
+    let total = aspectQuestions.length;
+    let filled = 0;
+
+    aspectQuestions.forEach(q => {
+      const el = document.getElementById('inp-' + q.code);
+      if (el && el.value.trim() !== '') {
+        filled++;
+      }
+    });
+
+    const percent = total > 0 ? (filled / total) * 100 : 0;
+    document.getElementById('progress-text').innerText = `${filled} / ${total} pertanyaan terisi`;
+    document.getElementById('progress-fill').style.width = `${percent}%`;
+  }
+
+  // ==========================================
+  // JAWABAN & CACHE
+  // ==========================================
+  function pickChoice(btn) {
+    const code = btn.dataset.code;
+    const val = btn.dataset.val;
     const container = btn.parentElement;
     container.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById(`inp-${code}`).value = val;
+    const hidden = document.getElementById('inp-' + code);
+    if (hidden) hidden.value = val;
     saveToCache(code, val);
   }
 
   function saveToCache(code, val) {
     answersCache[code] = val;
+    schedulePersist();
+    updateProgress(); // Update progress bar real-time
   }
 
+  function saveNotes(val) {
+    notesCache[activeAspect] = val;
+    schedulePersist();
+  }
+
+  function restoreNotesAndPhotos(aspect) {
+    const notesEl = document.getElementById('notes-input');
+    if (notesEl) notesEl.value = notesCache[aspect] || '';
+    renderPhotos();
+  }
+
+  // ==========================================
+  // FOTO: KOMPRES + UPLOAD
+  // ==========================================
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        let { width, height } = img;
+        if (width > PHOTO_MAX_DIM || height > PHOTO_MAX_DIM) {
+          if (width > height) { height = Math.round(height * PHOTO_MAX_DIM / width); width = PHOTO_MAX_DIM; }
+          else { width = Math.round(width * PHOTO_MAX_DIM / height); height = PHOTO_MAX_DIM; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Compression failed')), 'image/jpeg', PHOTO_QUALITY);
+      };
+      img.onerror = () => reject(new Error('File bukan gambar valid'));
+      img.src = url;
+    });
+  }
+
+  async function handlePhotoUpload(event) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length) return;
+
+    const msg = document.getElementById('photo-msg');
+    const current = photosCache[activeAspect] || [];
+    const remaining = PHOTO_MAX - current.length;
+    if (remaining <= 0) { msg.innerText = `Maksimal ${PHOTO_MAX} foto.`; msg.style.color = 'red'; return; }
+
+    const toUpload = files.slice(0, remaining);
+    const btn = document.getElementById('photo-btn');
+    if (btn) btn.disabled = true;
+
+    for (let i = 0; i < toUpload.length; i++) {
+      msg.innerText = `Mengompres & mengunggah ${i+1}/${toUpload.length}...`;
+      msg.style.color = 'var(--muted)';
+      try {
+        const blob = await compressImage(toUpload[i]);
+        const safeAspect = activeAspect.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        const safeUser = (currentUser ? currentUser.username : 'guest').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        const filename = `${safeUser}/${safeAspect}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+
+        const { error } = await supabaseClient.storage.from(PHOTO_BUCKET).upload(filename, blob, { contentType: 'image/jpeg', upsert: false });
+        if (error) throw error;
+
+        const { data: { publicUrl } } = supabaseClient.storage.from(PHOTO_BUCKET).getPublicUrl(filename);
+        current.push(publicUrl);
+        photosCache[activeAspect] = current;
+        renderPhotos();
+        schedulePersist();
+      } catch (err) {
+        msg.innerText = 'Gagal unggah: ' + err.message;
+        msg.style.color = 'red';
+        if (btn) btn.disabled = false;
+        return;
+      }
+    }
+    msg.innerText = '';
+    if (btn) btn.disabled = (photosCache[activeAspect] || []).length >= PHOTO_MAX;
+  }
+
+  function renderPhotos() {
+    const grid = document.getElementById('photo-grid');
+    if (!grid) return;
+    const photos = photosCache[activeAspect] || [];
+    grid.innerHTML = photos.map((url, i) => `
+      <div class="photo-item">
+        <img src="${escHtml(url)}" alt="Foto ${i+1}">
+        <button class="remove" onclick="removePhoto(${i})" title="Hapus">&times;</button>
+      </div>
+    `).join('');
+    const btn = document.getElementById('photo-btn');
+    if (btn) btn.disabled = photos.length >= PHOTO_MAX;
+  }
+
+  function removePhoto(i) {
+    const photos = photosCache[activeAspect] || [];
+    photos.splice(i, 1);
+    photosCache[activeAspect] = photos;
+    renderPhotos();
+    schedulePersist();
+  }
+
+  // ==========================================
+  // NAVIGASI & SUBMIT
+  // ==========================================
   function backToDashboard() {
     localStorage.removeItem('active_aspect');
     document.getElementById('view-survey').classList.add('hidden');
@@ -320,30 +601,137 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 
   async function submitCurrentAspect() {
     const msg = document.getElementById('submit-msg');
+    const btn = document.getElementById('submit-aspect-btn');
     msg.innerText = "Menyimpan data aspek ini...";
     msg.style.color = "var(--navy)";
-    
-    const aspectQuestions = allQuestions.filter(q => q.aspect === activeAspect);
-    let answersToSave = {};
-    
-    aspectQuestions.forEach(q => {
-      const el = document.getElementById(`inp-${q.code}`);
-      if(el) answersToSave[q.code] = el.value;
-    });
+    btn.disabled = true;
 
-    const { error } = await supabaseClient.from('responses').insert([{ 
-        username: currentUser.username, 
-        aspect: activeAspect, 
-        answers: answersToSave 
-    }]);
-    
-    if (error) { 
-        msg.innerText = "Gagal: " + error.message; 
-        msg.style.color = "red"; 
-    } else { 
-        msg.innerText = "Jawaban aspek ini berhasil disimpan!"; 
-        msg.style.color = "green"; 
-        window.scrollTo(0,0);
+    const aspectQuestions = allQuestions.filter(q => q.aspect === activeAspect);
+    const answersToSave = {};
+    aspectQuestions.forEach(q => {
+      const el = document.getElementById('inp-' + q.code);
+      if (el) answersToSave[q.code] = el.value;
+    });
+    answersToSave._notes = notesCache[activeAspect] || '';
+    answersToSave._photos = photosCache[activeAspect] || [];
+
+    try {
+      const { data: existing, error: selErr } = await supabaseClient.from('responses').select('id').eq('username', currentUser.username).eq('aspect', activeAspect).limit(1);
+      if (selErr) throw selErr;
+
+      if (existing && existing.length > 0) {
+        const { error } = await supabaseClient.from('responses').update({ answers: answersToSave }).eq('id', existing[0].id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabaseClient.from('responses').insert([{ username: currentUser.username, aspect: activeAspect, answers: answersToSave }]);
+        if (error) throw error;
+      }
+      msg.innerText = "Jawaban berhasil disimpan!";
+      msg.style.color = "green";
+    } catch (err) {
+      msg.innerText = "Gagal: " + err.message;
+      msg.style.color = "red";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ==========================================
+  // CETAK LAPORAN PDF
+  // ==========================================
+  async function generatePDF() {
+    const btn = document.getElementById('btn-pdf');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = 'Menyiapkan Laporan...';
+    btn.disabled = true;
+
+    try {
+      // Tarik data terbaru dari Supabase untuk memastikan akurasi
+      const { data: responses, error } = await supabaseClient.from('responses').select('*').eq('username', currentUser.username);
+      if (error) throw error;
+
+      if (!responses || responses.length === 0) {
+        alert("Belum ada data survey yang disimpan. Silakan isi survey terlebih dahulu.");
+        return;
+      }
+
+      // Bangun HTML Laporan
+      let html = `
+        <div class="pdf-header">
+          <h1>Laporan Hasil Observasi ASR</h1>
+          <p>Responden: <strong>${escHtml(currentUser.username)}</strong> | Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', {year:'numeric', month:'long', day:'numeric'})}</p>
+        </div>
+      `;
+
+      // Urutkan respons sesuai urutan aspek di database
+      const uniqueAspects = [...new Set(allQuestions.map(q => q.aspect))];
+      
+      uniqueAspects.forEach(aspectName => {
+        const resp = responses.find(r => r.aspect === aspectName);
+        if (!resp) return; // Lewati jika aspek ini belum diisi
+
+        html += `<div class="pdf-section">
+          <div class="pdf-section-title">${escHtml(aspectName)}</div>`;
+
+        // Kelompokkan berdasarkan sub_aspek
+        const aspectQs = allQuestions.filter(q => q.aspect === aspectName);
+        const subAspects = [...new Set(aspectQs.map(q => q.sub_aspect))].filter(Boolean);
+        
+        subAspects.forEach(sub => {
+          const qs = aspectQs.filter(q => q.sub_aspect === sub);
+          let hasContent = false;
+          let subHtml = `<h4 style="margin: 10px 0 5px 0; font-size: 14px; color: #555;">${escHtml(sub)}</h4>`;
+
+          qs.forEach(q => {
+            const ans = resp.answers[q.code];
+            if (ans && ans.trim() !== '') {
+              hasContent = true;
+              subHtml += `<div class="pdf-q-item">
+                <div class="pdf-q-text">${escHtml(q.question_text)}</div>
+                <div class="pdf-q-answer">${escHtml(ans)}</div>
+              </div>`;
+            }
+          });
+
+          if (hasContent) html += subHtml;
+        });
+
+        // Tambahkan Catatan
+        if (resp.answers._notes && resp.answers._notes.trim() !== '') {
+          html += `<h4 style="margin: 10px 0 5px 0; font-size: 14px; color: #555;">Catatan Lain</h4>
+            <div class="pdf-q-item">
+              <div class="pdf-q-answer">${escHtml(resp.answers._notes)}</div>
+            </div>`;
+        }
+
+        html += `</div>`;
+      });
+
+      html += `<div style="text-align: center; margin-top: 40px; font-size: 11px; color: #aaa;">Dicetak melalui ASR Survey App</div>`;
+
+      const template = document.getElementById('pdf-template');
+      template.innerHTML = html;
+      template.classList.remove('hidden');
+
+      // Konfigurasi html2pdf
+      const opt = {
+        margin:       [15, 15, 15, 15],
+        filename:     `Laporan_Survey_${currentUser.username}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      // Generate PDF
+      await html2pdf().set(opt).from(template).save();
+      
+      template.classList.add('hidden'); // Sembunyikan kembali setelah selesai
+
+    } catch (err) {
+      alert("Gagal membuat PDF: " + err.message);
+    } finally {
+      btn.innerHTML = originalText;
+      btn.disabled = false;
     }
   }
 
