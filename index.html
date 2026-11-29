@@ -28,8 +28,11 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 .login select, .login input{width:100%;padding:14px;border-radius:12px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.3);color:#fff;outline:none;font-size:15px;transition:0.2s;}
 .login select:focus, .login input:focus{background:rgba(255,255,255,0.2);border-color:var(--cyan);}
 .login select option{color:#333;background:#fff;}
-.login .btn-login{width:100%;margin-top:15px;padding:16px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--orange1),var(--orange2));color:#fff;font-weight:900;font-size:16px;letter-spacing:0.5px;box-shadow:0 8px 20px rgba(255,152,0,0.4);transition:0.2s;}
-.login .btn-login:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(255,152,0,0.5);}
+
+/* Tombol Login Pipih */
+.login .btn-login{width:100%;margin-top:15px;padding:10px 15px;border-radius:10px;border:0;background:linear-gradient(135deg,var(--orange1),var(--orange2));color:#fff;font-weight:900;font-size:15px;letter-spacing:0.5px;box-shadow:0 6px 15px rgba(255,152,0,0.4);transition:0.2s;}
+.login .btn-login:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(255,152,0,0.5);}
+
 .login .disclaimer{text-align:center;font-size:11px;color:rgba(255,255,255,0.6);margin-top:25px;line-height:1.4;border-top:1px solid rgba(255,255,255,0.1);padding-top:15px;}
 .danger{color:#ff8a8a;text-align:center;margin-top:10px;font-size:12px;font-weight:bold;}
 
@@ -65,6 +68,20 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 .progress-bar-bg {flex:1; height:8px; background:var(--line); border-radius:4px; margin:0 15px; overflow:hidden;}
 .progress-bar-fill {height:100%; background:var(--cyan); width:0%; transition:width 0.3s ease;}
 
+/* Judul Aspek Kanan & Gradient */
+#current-aspect-title {
+    text-align: right;
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 25px;
+    margin-top: 10px;
+    background: linear-gradient(90deg, var(--navy), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-fill-color: transparent;
+}
+
 .sub-aspect-grid {display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:25px;}
 @media(min-width:700px){ .sub-aspect-grid {gap:20px;} }
 .sub-card {background:transparent; border:1px solid transparent; border-radius:15px; padding:15px 5px; text-align:center; cursor:pointer; transition:0.3s; display:flex; flex-direction:column; align-items:center; justify-content:center;}
@@ -79,8 +96,11 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 .sub-card.active .sub-title {font-weight:800; color:var(--navy);}
 @media(min-width:700px){ .sub-title {font-size:14px;} }
 
-.floating-back {position:fixed; top:80px; left:20px; z-index:100; background:rgba(255,255,255,0.9); backdrop-filter:blur(10px); border:1px solid var(--line); box-shadow:0 4px 12px rgba(0,0,0,0.1); border-radius:50px; padding:10px 20px; font-size:13px; font-weight:800; color:var(--navy); display:flex; align-items:center; gap:8px; transition:0.2s;}
-.floating-back:hover {background:#fff; transform:translateY(-2px);}
+/* Tombol Back Melayang (Speedometer) */
+.floating-back {position:fixed; top:80px; left:20px; z-index:1000; background:transparent; border:0; padding:10px; font-size:14px; font-weight:900; color:var(--navy); display:flex; align-items:center; gap:8px; transition:0.3s; cursor:pointer; box-shadow:none;}
+.floating-back svg {transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);}
+.floating-back:hover {color:var(--cyan); transform:scale(1.05);}
+.floating-back:hover svg {transform: rotate(-20deg);}
 @media(min-width:700px){ .floating-back {left:calc(50% - 450px);} }
 
 /* Panel Animasi Fade-In (Tanpa muter) */
@@ -121,6 +141,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 
 .btn{border:0;border-radius:12px;background:var(--cyan);color:#fff;font-weight:800;padding:14px 20px;font-size:15px;transition:0.2s;}.btn:active{transform:scale(0.98);}.btn:disabled{opacity:.6;cursor:not-allowed;}.btn.gold{background:var(--gold);}.btn.secondary{background:#e8f0f2;color:var(--navy);}
 .btn-pdf {background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:20px; width:100%;}
+.btn-pdf:disabled {background:#ccc; color:#888; cursor:not-allowed;}
 
 /* TOMBOL SIMPAN MELAYANG (STICKY) */
 .sticky-save-container {position:fixed; bottom:20px; left:50%; transform:translateX(-50%); width:calc(100% - 40px); max-width:900px; z-index:999; display:flex; justify-content:center; pointer-events:none;}
@@ -210,19 +231,26 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       <h3 style="margin-top:25px; color:var(--navy);">Pilih Aspek yang Akan Diisi:</h3>
       <div id="aspect-container" class="grid-aspects aspect-locked"></div>
 
-      <button class="btn btn-pdf" onclick="generatePDF()" id="btn-pdf" style="margin-top:40px;">
+      <!-- Tombol PDF disabled secara default -->
+      <button class="btn btn-pdf" onclick="generatePDF()" id="btn-pdf" style="margin-top:40px;" disabled>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
         Cetak Laporan PDF
       </button>
     </div>
 
     <div id="view-survey" class="hidden">
+      <!-- Tombol Speedometer Melayang -->
       <button class="floating-back" onclick="backToDashboard()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 14a8 8 0 1 1 16 0" />
+            <path d="M12 14l4-4" />
+            <circle cx="12" cy="14" r="1" />
+            <path d="M5 18h14" />
+        </svg>
         Dashboard
       </button>
 
-      <h2 id="current-aspect-title" style="color:var(--navy); border-bottom:2px solid var(--cyan); padding-bottom:10px; margin-bottom:20px; margin-top:10px;"></h2>
+      <h2 id="current-aspect-title"></h2>
       
       <div class="progress-container">
         <div class="progress-text" id="progress-text">0 / 0 pertanyaan terisi</div>
@@ -233,13 +261,11 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       <div id="sub-aspect-container" class="sub-aspect-grid"></div>
       <div id="sub-panel-container"></div>
       
-      <!-- Spacer agar konten tidak tertutup tombol melayang -->
       <div style="height: 80px;"></div>
     </div>
   </main>
 </div>
 
-<!-- TOMBOL SIMPAN MELAYANG (Hanya muncul di halaman survey) -->
 <div id="sticky-save-wrapper" class="sticky-save-container hidden">
     <button class="sticky-save-btn" id="submit-aspect-btn" onclick="submitCurrentAspect()">Simpan Jawaban Aspek Ini</button>
 </div>
@@ -266,7 +292,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 
   let currentUser = null;
   let allQuestions = [];
-  let allResponses = []; // Menyimpan data untuk progress ring
+  let allResponses = [];
   let activeAspect = "";
   let answersCache = {};
   let notesCache = {};
@@ -277,6 +303,13 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   const svgCache = {};
 
   function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  
+  // Fungsi Ajaib Anti-Typo
+  function cleanStr(str) {
+      if (!str) return "";
+      return String(str).toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+
   function parseOptions(opts) { if (Array.isArray(opts)) return opts; if (typeof opts === 'string') { try { const p = JSON.parse(opts); return Array.isArray(p) ? p : []; } catch(e) { return []; } } return []; }
   function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
 
@@ -386,15 +419,18 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     const locInput = document.getElementById('survey-location');
     const btn = document.getElementById('meta-btn');
     const aspectContainer = document.getElementById('aspect-container');
+    const btnPdf = document.getElementById('btn-pdf');
 
     if (surveyMeta.isLocked) {
       dateInput.value = surveyMeta.date; locInput.value = surveyMeta.location;
       dateInput.disabled = true; locInput.disabled = true;
       btn.innerText = "Terkunci"; btn.disabled = true;
       aspectContainer.classList.remove('aspect-locked');
+      btnPdf.disabled = false; // PDF Aktif
     } else {
       btn.innerText = "Kunci Data"; btn.disabled = false;
       aspectContainer.classList.add('aspect-locked');
+      btnPdf.disabled = true; // PDF Mati
     }
   }
 
@@ -431,7 +467,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     uniqueAspects.forEach(aspect => {
       const iconSrc = iconMap[aspect] || "icon-01.png";
       
-      // Hitung progress ring
       const resp = allResponses.find(r => r.aspect === aspect);
       const totalQs = allQuestions.filter(q => q.aspect === aspect).length;
       let filled = 0;
@@ -461,8 +496,11 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     localStorage.setItem('active_aspect', aspectTitle);
     document.getElementById('view-dashboard').classList.add('hidden');
     document.getElementById('view-survey').classList.remove('hidden');
-    document.getElementById('sticky-save-wrapper').classList.remove('hidden'); // Munculkan tombol melayang
-    document.getElementById('current-aspect-title').innerText = aspectTitle;
+    document.getElementById('sticky-save-wrapper').classList.remove('hidden');
+    
+    // Hapus nomor di judul (Misal: "01. Energizing" jadi "Energizing")
+    const cleanTitle = aspectTitle.replace(/^\d+\.\s*/, '');
+    document.getElementById('current-aspect-title').innerText = cleanTitle;
 
     const aspectQuestions = allQuestions.filter(q => q.aspect === aspectTitle);
     const gridContainer = document.getElementById('sub-aspect-container');
@@ -483,7 +521,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     panelContainer.innerHTML = '';
     FIXED_SUB_ASPECTS.forEach((t, i) => {
       const panel = document.createElement('div');
-      panel.className = 'subpanel' + (i === 0 ? ' active' : ''); // Tambah class active
+      panel.className = 'subpanel' + (i === 0 ? ' active' : '');
       panel.id = 'subpanel-' + i;
       panel.innerHTML = renderSubPanelHtml(t, aspectQuestions);
       panelContainer.appendChild(panel);
@@ -500,20 +538,32 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     
     document.querySelectorAll('.subpanel').forEach(p => p.classList.remove('active'));
     const panel = document.getElementById('subpanel-' + i);
-    if(panel) panel.classList.add('active'); // Animasi fade in berjalan
+    if(panel) panel.classList.add('active');
   }
 
   function renderSubPanelHtml(tab, aspectQuestions) {
     if (tab.type === 'sub') {
-      const qs = aspectQuestions.filter(q => q.sub_aspect === tab.name);
-      if (qs.length === 0) return `<div class="panel"><p style="text-align:center;color:var(--muted);font-size:13px;">Belum ada pertanyaan.</p></div>`;
+      // Gunakan cleanStr agar toleran terhadap typo di database
+      const qs = aspectQuestions.filter(q => cleanStr(q.sub_aspect) === cleanStr(tab.name));
+      
+      if (qs.length === 0) {
+          const availableSubs = [...new Set(aspectQuestions.map(q => q.sub_aspect))].filter(Boolean);
+          return `<div class="panel">
+            <p style="text-align:center;color:var(--muted);font-size:13px;">Belum ada pertanyaan untuk sub-aspek ini.</p>
+            <div style="font-size:11px;color:#888;text-align:center;margin-top:10px;background:#f9f9f9;padding:10px;border-radius:8px;">
+                <i>Info Database: Sub-aspek yang terdeteksi untuk aspek ini:</i><br>
+                <b>${availableSubs.length > 0 ? availableSubs.join(' | ') : 'Tidak ada data pertanyaan untuk aspek ini.'}</b>
+            </div>
+          </div>`;
+      }
+
       let html = '';
       qs.forEach(q => html += buildQuestionHtml(q));
       return `<div class="panel">${html}</div>`;
     }
 
     if (tab.type === 'notes') {
-      const dQs = aspectQuestions.filter(q => q.sub_aspect === "D. Hal yang perlu dikonfirmasi");
+      const dQs = aspectQuestions.filter(q => cleanStr(q.sub_aspect) === cleanStr("D. Hal yang perlu dikonfirmasi"));
       let html = '';
       if (dQs.length > 0) {
           html += `<div style="margin-bottom:15px; font-weight:800; color:var(--cyan);">D. Hal yang perlu dikonfirmasi</div>`;
@@ -686,10 +736,8 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   function backToDashboard() {
     localStorage.removeItem('active_aspect');
     document.getElementById('view-survey').classList.add('hidden');
-    document.getElementById('sticky-save-wrapper').classList.add('hidden'); // Sembunyikan tombol melayang
+    document.getElementById('sticky-save-wrapper').classList.add('hidden');
     document.getElementById('view-dashboard').classList.remove('hidden');
-    
-    // Refresh Dashboard untuk update progress ring
     fetchQuestions(); 
   }
 
@@ -741,35 +789,56 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     try {
       const { data: responses, error } = await supabaseClient.from('responses').select('*').eq('username', currentUser.username);
       if (error) throw error;
-      if (!responses || responses.length <= 1) { alert("Belum ada data jawaban aspek yang disimpan."); return; }
 
       let html = `<div class="pdf-header"><h1>Laporan Hasil Observasi ASR</h1><p>Responden: <strong>${escHtml(currentUser.username)}</strong></p><p>Tanggal Survey: ${new Date(surveyMeta.date).toLocaleDateString('id-ID', {year:'numeric', month:'long', day:'numeric'})} | Lokasi: ${escHtml(surveyMeta.location)}</p><p>Dicetak pada: ${new Date().toLocaleString('id-ID')}</p></div>`;
 
       const uniqueAspects = [...new Set(allQuestions.map(q => q.aspect))];
+      let hasAnyAnswers = false;
+
       uniqueAspects.forEach(aspectName => {
+        // Cari data respons aspek ini (jika belum diisi, resp akan undefined)
         const resp = responses.find(r => r.aspect === aspectName);
-        if (!resp) return;
+        
+        // Tetap cetak judul aspek meski kosong
         html += `<div class="pdf-section"><div class="pdf-section-title">${escHtml(aspectName)}</div>`;
         
         const aspectQs = allQuestions.filter(q => q.aspect === aspectName);
-        let hasContent = false, sectionHtml = '';
-        aspectQs.forEach(q => {
-          const ans = resp.answers[q.code];
-          if (ans && ans.trim() !== '') {
-            hasContent = true;
-            sectionHtml += `<div class="pdf-q-item"><div class="pdf-q-text">${escHtml(q.question_text)}</div><div class="pdf-q-answer">${escHtml(ans)}</div></div>`;
-          }
-        });
-        if (hasContent) html += sectionHtml;
+        let sectionHtml = '';
+        
+        if (resp && resp.answers) {
+            aspectQs.forEach(q => {
+              const ans = resp.answers[q.code];
+              if (ans && ans.trim() !== '') {
+                hasAnyAnswers = true;
+                sectionHtml += `<div class="pdf-q-item"><div class="pdf-q-text">${escHtml(q.question_text)}</div><div class="pdf-q-answer">${escHtml(ans)}</div></div>`;
+              }
+            });
+        }
 
-        if (resp.answers._notes && resp.answers._notes.length > 0) {
-          html += `<h4 style="margin: 10px 0 5px 0; font-size: 14px; color: #555;">Catatan Tambahan</h4>`;
+        if (sectionHtml !== '') {
+            html += sectionHtml;
+        } else {
+            html += `<div class="pdf-q-answer" style="color:#aaa; font-style:italic; border-left-color:#ddd;">Belum ada jawaban di aspek ini.</div>`;
+        }
+
+        if (resp && resp.answers && resp.answers._notes && resp.answers._notes.length > 0) {
+          let hasNotes = false;
+          let notesHtml = `<h4 style="margin: 10px 0 5px 0; font-size: 14px; color: #555;">Catatan Tambahan</h4>`;
           resp.answers._notes.forEach((note, i) => {
-            if(note.trim() !== '') html += `<div class="pdf-q-answer" style="margin-bottom:5px;">${i+1}. ${escHtml(note)}</div>`;
+            if(note.trim() !== '') {
+                hasNotes = true;
+                hasAnyAnswers = true;
+                notesHtml += `<div class="pdf-q-answer" style="margin-bottom:5px;">${i+1}. ${escHtml(note)}</div>`;
+            }
           });
+          if(hasNotes) html += notesHtml;
         }
         html += `</div>`;
       });
+
+      if (!hasAnyAnswers) {
+          html += `<div style="text-align:center; color:#888; margin-top:50px; font-style:italic;">Petugas belum mengisi jawaban apapun.</div>`;
+      }
 
       html += `<div style="text-align: center; margin-top: 40px; font-size: 11px; color: #aaa;">Dicetak melalui ASR Survey App (Beta)</div>`;
       
