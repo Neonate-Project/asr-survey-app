@@ -22,7 +22,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 @media(min-width:700px){ .grid-aspects {grid-template-columns:repeat(3, 1fr); gap: 20px;} }
 .aspect-card {background:#fff; border:1px solid var(--line); border-radius:15px; padding:20px 15px; text-align:center; box-shadow:0 4px 10px rgba(0,0,0,0.03); transition:0.2s; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;}
 .aspect-card:hover {transform:translateY(-3px); box-shadow:0 8px 20px rgba(38,166,178,0.15); border-color:var(--cyan);}
-.aspect-icon {font-size:38px; margin-bottom:12px; display:block;}
+.aspect-icon-img {width: 80px; height: 80px; object-fit: contain; margin-bottom:12px;}
 .aspect-title {font-weight:800; color:var(--navy); font-size:14px;}
 
 /* Sub-Aspect & Questions */
@@ -77,8 +77,10 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     <div id="view-dashboard">
       <div class="welcome">
         <span class="eyebrow">Dashboard Observasi</span>
-        <h1 id="welcome-name">Responden</h1>
-        <p id="user-role" style="color:#d6eff0;">Role: User</p>
+        <h1 id="welcome-name" style="margin-bottom: 10px;">Hai, Responden!</h1>
+        <p id="user-jobdesc" style="color:#fff; font-size:13px; line-height:1.6; background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; border-left: 4px solid var(--cyan);">
+            <!-- Jobdesc akan dimuat di sini -->
+        </p>
       </div>
       <h3 style="margin-top:25px; color:var(--navy);">Pilih Aspek yang Akan Diisi:</h3>
       <div id="aspect-container" class="grid-aspects">
@@ -86,7 +88,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       </div>
     </div>
 
-    <!-- TAMPILAN FORM SURVEY (Tersembunyi di awal) -->
+    <!-- TAMPILAN FORM SURVEY -->
     <div id="view-survey" class="hidden">
       <button class="btn secondary" onclick="backToDashboard()" style="margin-bottom:15px; padding:8px 15px; font-size:13px;">&larr; Kembali ke Dashboard</button>
       <h2 id="current-aspect-title" style="color:var(--navy); border-bottom:2px solid var(--cyan); padding-bottom:10px; margin-bottom:20px;"></h2>
@@ -105,7 +107,9 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+  // ==========================================
   // GANTI KUNCI SUPABASE DI SINI
+  // ==========================================
   const supabaseUrl = "https://ldprknmhotwtzryotqtp.supabase.co";
   const supabaseKey = "sb_publishable_iv2UTmzcgnEgaQEk0U_xyA_Ovayt4Z_";
   const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
@@ -116,7 +120,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   let answersCache = {}; 
 
   // ==========================================
-  // LOGIKA LOGIN
+  // LOGIKA LOGIN & JOB DESC
   // ==========================================
   async function handleLogin() {
     const user = document.getElementById('username').value;
@@ -141,8 +145,11 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 
       document.getElementById('screen-login').classList.add('hidden');
       document.getElementById('screen-app').classList.remove('hidden');
-      document.getElementById('welcome-name').innerText = data.username;
-      document.getElementById('user-role').innerText = "Role: " + data.role;
+      
+      // Tampilkan Sapaan & Jobdesc
+      document.getElementById('welcome-name').innerText = "Hai " + data.username + ",";
+      const job = data.jobdesc ? data.jobdesc : "Peserta Survey";
+      document.getElementById('user-jobdesc').innerHTML = `Dalam kegiatan ini tugas kamu adalah <strong>${job}</strong>. Selamat beraktivitas!`;
       
       fetchQuestions();
     }
@@ -165,8 +172,10 @@ main{padding:20px 16px;max-width:900px;margin:auto}
           currentUser = user;
           document.getElementById('screen-login').classList.add('hidden');
           document.getElementById('screen-app').classList.remove('hidden');
-          document.getElementById('welcome-name').innerText = user.username;
-          document.getElementById('user-role').innerText = "Role: " + user.role;
+          
+          document.getElementById('welcome-name').innerText = "Hai " + user.username + ",";
+          const job = user.jobdesc ? user.jobdesc : "Peserta Survey";
+          document.getElementById('user-jobdesc').innerHTML = `Dalam kegiatan ini tugas kamu adalah <strong>${job}</strong>. Selamat beraktivitas!`;
           
           fetchQuestions(); 
       }
@@ -189,7 +198,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     allQuestions = data;
     renderDashboard();
 
-    // Kembalikan ke halaman form jika sebelumnya me-refresh saat mengisi
     const savedAspect = localStorage.getItem('active_aspect');
     if (savedAspect) {
         openAspect(savedAspect);
@@ -197,20 +205,36 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   }
 
   // ==========================================
-  // RENDER DASHBOARD
+  // RENDER DASHBOARD DENGAN GAMBAR
   // ==========================================
   function renderDashboard() {
     const container = document.getElementById('aspect-container');
     container.innerHTML = ''; 
 
     const uniqueAspects = [...new Set(allQuestions.map(q => q.aspect))];
-    const icons = ["⚡", "🧩", "👟", "🌊", "🔥", "🏆", "🕌", "⛺", "🏛️", "🚗", "🛣️", "🏢"];
+    
+    // Pemetaan Aspek ke file gambar
+    const iconMap = {
+        "01. Energizing": "icon-01.png",
+        "02. Team Building": "icon-02.png",
+        "03. Tracking": "icon-03.png",
+        "04. River Flow": "icon-04.png",
+        "05. Campfire": "icon-05.png",
+        "06. Inagurasi": "icon-06.png",
+        "07. Muhasabah": "icon-07.png",
+        "08. Perkemahan": "icon-08.png",
+        "09. Pendopo / Kelas": "icon-09.png",
+        "10. Parkir": "icon-10.png",
+        "11. Akses Jalan": "icon-11.png",
+        "12. Manajemen Venue": "icon-12.png"
+    };
 
     uniqueAspects.forEach((aspect, index) => {
-      const icon = icons[index] || "📋";
+      const iconSrc = iconMap[aspect] || "icon-01.png"; // Fallback jika nama aspek beda
+      
       container.innerHTML += `
         <div class="aspect-card" onclick="openAspect('${aspect}')">
-          <span class="aspect-icon">${icon}</span>
+          <img src="${iconSrc}" class="aspect-icon-img" alt="${aspect}">
           <div class="aspect-title">${aspect}</div>
         </div>
       `;
@@ -222,7 +246,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   // ==========================================
   function openAspect(aspectTitle) {
     activeAspect = aspectTitle;
-    localStorage.setItem('active_aspect', aspectTitle); // Simpan status aspek
+    localStorage.setItem('active_aspect', aspectTitle);
     
     document.getElementById('view-dashboard').classList.add('hidden');
     document.getElementById('view-survey').classList.remove('hidden');
@@ -289,7 +313,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   }
 
   function backToDashboard() {
-    localStorage.removeItem('active_aspect'); // Hapus status aspek
+    localStorage.removeItem('active_aspect');
     document.getElementById('view-survey').classList.add('hidden');
     document.getElementById('view-dashboard').classList.remove('hidden');
   }
