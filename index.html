@@ -62,7 +62,7 @@ input[type="text"], textarea{width:100%;padding:10px;border:1px solid #ccc;borde
   async function handleLogin() {
     const user = document.getElementById('username').value;
     const pass = document.getElementById('password').value;
-    const { data, error } = await supabase.from('users').select('*').eq('username', user).eq('password', pass).single();
+    const { data, error } = await supabaseClient.from('users').select('*').eq('username', user).eq('password', pass).single();
 
     if (error || !data) { document.getElementById('msg').innerText = "Login gagal!"; return; }
     
@@ -86,7 +86,7 @@ fetchQuestions();
 
   async function fetchQuestions() {
     // Ambil data urut berdasarkan ID
-    const { data, error } = await supabase.from('questions').select('*').order('id', { ascending: true });
+    const { data, error } = await supabaseClient.from('questions').select('*').order('id', { ascending: true });
     if (error) { alert("Gagal memuat soal"); return; }
     
     questionsData = data;
