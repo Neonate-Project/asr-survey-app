@@ -12,16 +12,17 @@
 .topbar{background:var(--navy);color:#fff;padding:17px 20px;position:sticky;top:0;z-index:10;box-shadow:0 4px 16px #123d5225}
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;letter-spacing:.2px}.brand small{display:block;font-weight:500;font-size:11px;opacity:.72;letter-spacing:1.4px;margin-top:3px}
 .iconbtn{border:1px solid #ffffff35;background:#ffffff12;color:white;border-radius:12px;padding:9px 12px}
-main{padding:20px 16px;max-width:900px;margin:auto}.welcome{background:linear-gradient(135deg,var(--navy),var(--navy2));color:white;border-radius:22px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+main{padding:20px 16px;max-width:900px;margin:auto}
+.welcome{background:linear-gradient(135deg,var(--navy),var(--navy2));color:white;border-radius:22px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .welcome:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff22;border-radius:50%;right:-48px;top:-55px;box-shadow:0 0 0 22px #ffffff09,0 0 0 44px #ffffff06}
 .welcome h1{color:white;font-size:24px;margin:5px 0}.welcome p{color:#d6e7ea;margin:0;font-size:13px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;display:block}
 
-/* Dashboard Grid */
+/* Dashboard Grid (12 Aspek) */
 .grid-aspects {display:grid; grid-template-columns:repeat(2, 1fr); gap:15px; margin-top:20px;}
-@media(min-width:700px){ .grid-aspects {grid-template-columns:repeat(3, 1fr);} }
-.aspect-card {background:#fff; border:1px solid var(--line); border-radius:15px; padding:20px 15px; text-align:center; box-shadow:0 4px 10px rgba(0,0,0,0.03); transition:0.2s; cursor:pointer;}
+@media(min-width:700px){ .grid-aspects {grid-template-columns:repeat(3, 1fr); gap: 20px;} }
+.aspect-card {background:#fff; border:1px solid var(--line); border-radius:15px; padding:20px 15px; text-align:center; box-shadow:0 4px 10px rgba(0,0,0,0.03); transition:0.2s; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;}
 .aspect-card:hover {transform:translateY(-3px); box-shadow:0 8px 20px rgba(38,166,178,0.15); border-color:var(--cyan);}
-.aspect-icon {font-size:35px; margin-bottom:10px; display:block;}
+.aspect-icon {font-size:38px; margin-bottom:12px; display:block;}
 .aspect-title {font-weight:800; color:var(--navy); font-size:14px;}
 
 /* Sub-Aspect & Questions */
@@ -210,12 +211,16 @@ main{padding:20px 16px;max-width:900px;margin:auto}.welcome{background:linear-gr
     const aspectQuestions = allQuestions.filter(q => q.aspect === aspectTitle);
 
     let currentSub = '';
+    let isPanelOpen = false;
 
     aspectQuestions.forEach(q => {
       // Render Sub-Aspek jika berubah
       if (q.sub_aspect !== currentSub) {
+        if (isPanelOpen) container.innerHTML += `</div></div>`; // Tutup panel sebelumnya
+        
         currentSub = q.sub_aspect;
-        container.innerHTML += `<div class="panel"><div class="sub-title">${currentSub}</div><div id="sub-${q.code}-container">`;
+        container.innerHTML += `<div class="panel"><div class="sub-title">${currentSub}</div>`;
+        isPanelOpen = true;
       }
 
       // Render Input
@@ -242,13 +247,10 @@ main{padding:20px 16px;max-width:900px;margin:auto}.welcome{background:linear-gr
           <div class="qcontrol">${inputHtml}</div>
         </div>
       `;
-
-      // Tutup panel sub-aspek jika soal berikutnya beda sub-aspek
-      const nextQ = aspectQuestions[aspectQuestions.indexOf(q) + 1];
-      if (!nextQ || nextQ.sub_aspect !== currentSub) {
-        container.innerHTML += `</div></div>`;
-      }
     });
+
+    // Tutup panel terakhir jika masih terbuka
+    if (isPanelOpen) container.innerHTML += `</div></div>`;
     
     window.scrollTo(0, 0);
   }
@@ -291,10 +293,9 @@ main{padding:20px 16px;max-width:900px;margin:auto}.welcome{background:linear-gr
     });
 
     // Simpan ke tabel responses
-    // Ganti username-nya agar bisa melacak siapa yang mengisi
     const { error } = await supabaseClient.from('responses').insert([{ 
         username: currentUser.username, 
-        aspect: activeAspect, // Simpan aspek mana yang di-submit
+        aspect: activeAspect, 
         answers: answersToSave 
     }]);
     
@@ -303,7 +304,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}.welcome{background:linear-gr
         msg.style.color = "red"; 
     } else { 
         msg.innerText = "Jawaban aspek ini berhasil disimpan!"; 
-        msg.style.color = "green"; 
+        msg.style.color = "var(--green)"; 
         window.scrollTo(0,0);
     }
   }
