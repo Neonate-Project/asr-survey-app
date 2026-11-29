@@ -313,6 +313,31 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     localStorage.removeItem('asr_user');
     window.location.reload();
   }
+    // ==========================================
+  // CEK SESI LOGIN SAAT HALAMAN DI-REFRESH
+  // ==========================================
+  document.addEventListener('DOMContentLoaded', () => {
+      const savedUser = localStorage.getItem('asr_user');
+      
+      if (savedUser) {
+          const user = JSON.parse(savedUser);
+          
+          // Jika yang login admin, kembalikan ke halaman admin
+          if (user.role === 'admin') {
+              window.location.href = 'admin.html';
+              return;
+          }
+          
+          // Jika user biasa, langsung buka dashboard
+          currentUser = user;
+          document.getElementById('screen-login').classList.add('hidden');
+          document.getElementById('screen-app').classList.remove('hidden');
+          document.getElementById('welcome-name').innerText = user.username;
+          document.getElementById('user-role').innerText = "Role: " + user.role;
+          
+          fetchQuestions(); // Tarik data soal dari database
+      }
+  });
 </script>
 </body>
 </html>
