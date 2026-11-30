@@ -4,78 +4,176 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Panel - ASR Survey</title>
+<!-- Library untuk PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 <style>
-:root{--navy:#123D52;--cyan:#26A6B2;--bg:#F2F6F7;--ink:#20343D;--line:#ddd}
-body{margin:0;background:var(--bg);font-family:system-ui,sans-serif;color:var(--ink)}
-.hidden{display:none!important}
-.navbar{background:var(--navy);color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;}
-.container{max-width:1000px;margin:20px auto;padding:0 15px}
-.panel{background:#fff;border-radius:10px;padding:20px;box-shadow:0 4px 10px rgba(0,0,0,.05);margin-bottom:20px}
-.tabs{display:flex;gap:10px;margin-bottom:20px}
-.tab-btn{padding:10px 20px;border:0;border-radius:8px;cursor:pointer;background:#e0e0e0;font-weight:bold}
-.tab-btn.active{background:var(--cyan);color:#fff}
-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
-th,td{border:1px solid var(--line);padding:10px;text-align:left}th{background:#f9f9f9}
-input,select,textarea{width:100%;padding:10px;box-sizing:border-box;border:1px solid #ccc;border-radius:5px;margin-bottom:10px;font-family:inherit}
-.btn{background:var(--cyan);color:#fff;border:0;padding:10px 15px;border-radius:5px;cursor:pointer;font-weight:bold}
-.btn-danger{background:#b34b4b}
+:root{--navy:#123D52;--cyan:#26A6B2;--bg:#F2F6F7;--ink:#20343D;--line:#E2EAEC;--gold:#D5A24A;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif;}
+body{background:var(--bg);color:var(--ink);display:flex;min-height:100vh;}
+
+/* --- SIDEBAR --- */
+.sidebar{width:260px;background:var(--navy);color:#fff;display:flex;flex-direction:column;padding:25px 0;position:fixed;height:100vh;z-index:10;box-shadow:2px 0 10px rgba(0,0,0,0.1);}
+.sidebar h2{text-align:center;margin-bottom:30px;font-size:20px;letter-spacing:1px;font-weight:800;}
+.menu-item{padding:15px 25px;cursor:pointer;transition:0.2s;font-weight:600;display:flex;align-items:center;gap:10px;color:#b0c4c9;}
+.menu-item:hover, .menu-item.active{background:rgba(255,255,255,0.1);border-left:4px solid var(--cyan);color:#fff;}
+.sidebar-bottom{margin-top:auto; padding:20px;}
+
+/* --- MAIN CONTENT --- */
+.main-content{margin-left:260px;padding:40px;flex:1;max-width:1200px;}
+.tab-content{display:none;animation:fadeIn 0.3s ease;}
+.tab-content.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+h1{color:var(--navy);margin-bottom:8px;font-size:26px;font-weight:800;}
+.subtitle{color:var(--muted);font-size:14px;margin-bottom:25px;}
+
+/* --- CARD & FORM --- */
+.card{background:#fff;border-radius:15px;padding:25px;box-shadow:0 5px 20px rgba(0,0,0,0.04);margin-bottom:25px;border:1px solid #eaeaea;}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-bottom:20px;}
+.filter-group label{display:block;font-size:12px;font-weight:800;color:#555;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}
+.filter-group input, .filter-group select{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;outline:none;font-size:14px;transition:0.2s;}
+.filter-group input:focus, .filter-group select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(38,166,178,0.1);}
+
+.btn{background:var(--cyan);color:#fff;border:0;padding:14px 20px;border-radius:8px;font-weight:800;cursor:pointer;transition:0.2s;width:100%;font-size:15px;display:flex;justify-content:center;align-items:center;gap:8px;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(38,166,178,0.3);}
+.btn-navy{background:var(--navy);}
+.btn-gold{background:var(--gold);}
+.btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+
+/* --- RESULT BOX --- */
+pre{background:#1e1e1e;color:#00ff00;padding:20px;border-radius:10px;overflow-x:auto;font-family:monospace;font-size:13px;white-space:pre-wrap;margin-top:20px;max-height:400px;line-height:1.5;}
+.action-buttons{display:flex;gap:10px;margin-top:15px;}
+
+/* --- TABLE DATA MENTAH --- */
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th, td{border:1px solid #ddd;padding:12px;text-align:left;}
+th{background:#f8f9fa;font-weight:800;color:var(--navy);}
+tr:hover{background:#f8fbff;}
+
+/* --- MODAL PDF --- */
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:100;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(5px);}
+.modal-content{background:#fff;border-radius:15px;width:90%;max-width:850px;height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.5);}
+.modal-header{padding:15px 20px;background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;}
+.modal-header h3{margin:0;font-size:16px;}
+.modal-body{flex:1;background:#f9f9f9;}
+iframe{width:100%;height:100%;border:0;}
+.modal-footer{padding:15px;display:flex;justify-content:flex-end;gap:10px;background:#fff;border-top:1px solid #eee;}
+.hidden{display:none!important;}
+
+/* --- TOAST --- */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:#25D366;color:#fff;padding:14px 28px;border-radius:30px;font-size:14px;font-weight:bold;box-shadow:0 10px 30px rgba(37,211,102,0.4);z-index:1000;opacity:0;transition:all 0.3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 </style>
 </head>
 <body>
 
-<div id="app-sec" class="hidden">
-  <div class="navbar">
-    <b>ASR Admin Panel</b>
-    <div>
-      <span id="admin-name" style="margin-right:15px; font-size:14px"></span>
-      <a href="index.html" style="color:#fff;text-decoration:none; font-size:14px; margin-right:15px">Ke Halaman Survey</a>
-      <button class="btn btn-danger" onclick="logout()" style="padding:5px 10px; font-size:12px">Logout</button>
+<div id="toast" class="toast">Berhasil dicopy!</div>
+
+<div class="sidebar">
+    <h2>ASR Admin</h2>
+    <div class="menu-item active" onclick="switchTab('ai', this)">🤖 Analisis AI</div>
+    <div class="menu-item" onclick="switchTab('pdf', this)">📄 Cetak PDF Rekap</div>
+    <div class="menu-item" onclick="switchTab('data', this)">🗄️ Data Mentah</div>
+    <div class="sidebar-bottom">
+        <button class="btn btn-gold" onclick="logout()" style="padding:12px;">Logout</button>
     </div>
-  </div>
-  
-  <div class="container">
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('responses', this)">Data Jawaban Responden</button>
-      <button class="tab-btn" onclick="switchTab('questions', this)">Kelola Pertanyaan</button>
+</div>
+
+<div class="main-content">
+    <!-- TAB AI -->
+    <div id="tab-ai" class="tab-content active">
+        <h1>Generator Laporan AI</h1>
+        <p class="subtitle">Pilih filter data. Sistem akan membuat prompt ajaib agar AI menulis Laporan Resmi (format Word).</p>
+        
+        <div class="card">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>Tanggal Survey</label>
+                    <input type="date" id="filter-date-ai">
+                </div>
+                <div class="filter-group">
+                    <label>Lokasi Survey</label>
+                    <input type="text" id="filter-loc-ai" placeholder="Semua Lokasi">
+                </div>
+                <div class="filter-group">
+                    <label>Nama Petugas</label>
+                    <select id="filter-user-ai">
+                        <option value="">Semua Petugas</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-navy" onclick="generateAI()">✨ Generate Prompt Laporan AI</button>
+            <button class="btn" onclick="downloadWord()" style="margin-top:10px; background:#2b5797;">📝 Download Word (Format Tabel)</button>
+            
+            <div id="ai-result-wrap" class="hidden">
+                <pre id="ai-result"></pre>
+                <div class="action-buttons">
+                    <button class="btn btn-gold" onclick="copyToClipboard()">📋 Copy Teks & Prompt ke Clipboard</button>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- TAB RESPONSES -->
-    <div id="tab-responses" class="panel">
-      <h3>Daftar Jawaban Masuk</h3>
-      <button class="btn" onclick="copyForAI()" style="margin-bottom: 15px; background-color: #D5A24A; color: white;">📋 Salin Data untuk Analisis AI</button>
-      <div style="overflow-x:auto">
-        <table id="tbl-responses">
-          <thead><tr><th>Waktu</th><th>Username</th><th>Aspek</th><th>Jawaban (JSON)</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
+    <!-- TAB PDF -->
+    <div id="tab-pdf" class="tab-content">
+        <h1>Cetak Laporan PDF</h1>
+        <p class="subtitle">Pilih filter data untuk mencetak laporan PDF rekap yang rapi.</p>
+        
+        <div class="card">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>Tanggal Survey</label>
+                    <input type="date" id="filter-date-pdf">
+                </div>
+                <div class="filter-group">
+                    <label>Lokasi Survey</label>
+                    <input type="text" id="filter-loc-pdf" placeholder="Semua Lokasi">
+                </div>
+                <div class="filter-group">
+                    <label>Nama Petugas</label>
+                    <select id="filter-user-pdf">
+                        <option value="">Semua Petugas</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn" onclick="generatePDF()">🖨️ Buat Laporan PDF</button>
+        </div>
     </div>
 
-    <!-- TAB QUESTIONS -->
-    <div id="tab-questions" class="panel hidden">
-      <h3>Tambah Pertanyaan Baru</h3>
-      <input type="text" id="q-aspect" placeholder="Aspek (Cth: 13. Konsumsi)">
-      <input type="text" id="q-sub" placeholder="Sub Aspek (Cth: A. Makanan)">
-      <input type="text" id="q-code" placeholder="Kode Soal (Cth: KS-01)">
-      <textarea id="q-text" placeholder="Teks Pertanyaan" style="min-height:80px"></textarea>
-      <select id="q-type">
-        <option value="textarea">Isian Panjang (Textarea)</option>
-        <option value="text">Isian Pendek (Text)</option>
-        <option value="choice">Pilihan Ganda (Klik)</option>
-      </select>
-      <input type="text" id="q-options" placeholder="Opsi (Pisahkan koma. Cth: Ya, Tidak, Ragu)">
-      <button class="btn" onclick="addQuestion()">Tambah Soal</button>
-      
-      <hr style="margin:30px 0">
-      <h3>Daftar Pertanyaan Saat Ini</h3>
-      <div style="overflow-x:auto">
-        <table id="tbl-questions">
-          <thead><tr><th>Kode</th><th>Aspek</th><th>Pertanyaan</th><th>Aksi</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
+    <!-- TAB DATA -->
+    <div id="tab-data" class="tab-content">
+        <h1>Data Mentah Jawaban</h1>
+        <p class="subtitle">Semua data jawaban peserta yang tersimpan di database.</p>
+        <div class="card" style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Lokasi</th>
+                        <th>Petugas</th>
+                        <th>Aspek</th>
+                    </tr>
+                </thead>
+                <tbody id="tbl-data-body"></tbody>
+            </table>
+        </div>
     </div>
-  </div>
+</div>
+
+<!-- MODAL PDF -->
+<div id="pdf-modal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Preview Laporan PDF</h3>
+            <button onclick="document.getElementById('pdf-modal').classList.add('hidden')" style="background:none;border:0;color:#fff;font-size:24px;cursor:pointer;">&times;</button>
+        </div>
+        <div class="modal-body">
+            <iframe id="pdf-frame"></iframe>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" style="width:auto;background:#25D366;" onclick="downloadPDF()">⬇ Download PDF</button>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -87,80 +185,236 @@ input,select,textarea{width:100%;padding:10px;box-sizing:border-box;border:1px s
   const supabaseKey = "sb_publishable_iv2UTmzcgnEgaQEk0U_xyA_Ovayt4Z_";
   const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
-  // Cek Sesi Login
+  let allResponses = [];
+  let allQuestions = [];
+  let currentPdfBlob = null;
+  let generatedWordHTML = ""; 
+
+  // Cek Login Admin
   const savedUser = JSON.parse(localStorage.getItem('asr_user'));
   if (!savedUser || savedUser.role !== 'admin') {
-    alert("Akses ditolak. Silakan login sebagai Admin di halaman utama.");
+    alert("Akses ditolak. Silakan login sebagai Admin.");
     window.location.href = 'index.html';
   } else {
-    document.getElementById('app-sec').classList.remove('hidden');
-    document.getElementById('admin-name').innerText = "Halo, " + savedUser.username;
-    loadResponses();
-    loadQuestionsTable();
+    initAdmin();
   }
 
-  function switchTab(tab, btn) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
-    btn.classList.add('active');
-    document.getElementById(`tab-${tab}`).classList.remove('hidden');
+  async function initAdmin() {
+    const { data: qData } = await supabaseClient.from('questions').select('*').order('id', {ascending:true});
+    if(qData) allQuestions = qData;
+
+    const { data: rData } = await supabaseClient.from('responses').select('*');
+    if(rData) allResponses = rData;
+
+    // Isi Dropdown Filter (Nama User)
+    const users = [...new Set(allResponses.filter(r => r.aspect === '_metadata').map(r => r.username))];
+    const userOptions = users.map(u => `<option value="${u}">${u}</option>`).join('');
+    document.getElementById('filter-user-ai').innerHTML += userOptions;
+    document.getElementById('filter-user-pdf').innerHTML += userOptions;
+
+    // Render Tabel Data Mentah
+    const tbody = document.getElementById('tbl-data-body');
+    allResponses.filter(r => r.aspect !== '_metadata').forEach(r => {
+        const meta = allResponses.find(m => m.username === r.username && m.aspect === '_metadata');
+        const date = meta && meta.answers ? meta.answers.date : '-';
+        const loc = meta && meta.answers ? meta.answers.location : '-';
+        tbody.innerHTML += `<tr>
+            <td>${date}</td>
+            <td>${loc}</td>
+            <td><strong>${r.username}</strong></td>
+            <td>${r.aspect}</td>
+        </tr>`;
+    });
   }
 
-  async function loadResponses() {
-    const { data, error } = await supabaseClient.from('responses').select('*').order('created_at', {ascending: false});
-    if(error) return;
-    const tbody = document.querySelector('#tbl-responses tbody');
-    tbody.innerHTML = data.map(r => `<tr><td>${new Date(r.created_at).toLocaleString()}</td><td>${r.username}</td><td>${r.aspect || '-'}</td><td style="font-size:11px">${JSON.stringify(r.answers).substring(0,150)}...</td></tr>`).join('');
+  function switchTab(tabId, el) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    el.classList.add('active');
   }
 
-  async function loadQuestionsTable() {
-    const { data } = await supabaseClient.from('questions').select('*').order('id');
-    if(!data) return;
-    const tbody = document.querySelector('#tbl-questions tbody');
-    tbody.innerHTML = data.map(q => `<tr><td>${q.code}</td><td>${q.aspect}</td><td>${q.question_text}</td><td><button class="btn btn-danger" onclick="delQ(${q.id})">Hapus</button></td></tr>`).join('');
+  // ==========================================
+  // FILTER LOGIC (Tanggal, Lokasi, Petugas)
+  // ==========================================
+  function getFilteredData(type) {
+    const dateFilter = document.getElementById(`filter-date-${type}`).value;
+    const locFilter = document.getElementById(`filter-loc-${type}`).value.toLowerCase();
+    const userFilter = document.getElementById(`filter-user-${type}`).value;
+
+    // 1. Cari Metadata (Siapa saja user yang sesuai filter)
+    let validUsers = allResponses.filter(r => r.aspect === '_metadata').filter(m => {
+        const mDate = m.answers ? m.answers.date : '';
+        const mLoc = m.answers ? m.answers.location : '';
+        if (dateFilter && mDate !== dateFilter) return false;
+        if (locFilter && !mLoc.toLowerCase().includes(locFilter)) return false;
+        if (userFilter && m.username !== userFilter) return false;
+        return true;
+    }).map(m => m.username);
+
+    // 2. Ambil data jawaban hanya untuk user yang valid
+    return allResponses.filter(r => r.aspect !== '_metadata' && validUsers.includes(r.username));
   }
 
-  async function addQuestion() {
-    const aspek = document.getElementById('q-aspect').value;
-    const sub = document.getElementById('q-sub').value;
-    const code = document.getElementById('q-code').value;
-    const text = document.getElementById('q-text').value;
-    const type = document.getElementById('q-type').value;
-    const opts = document.getElementById('q-options').value;
+  // ==========================================
+  // GENERATE AI & WORD
+  // ==========================================
+  function generateAI() {
+    const data = getFilteredData('ai');
+    if (data.length === 0) { alert("Tidak ada data yang sesuai filter."); return; }
 
-    let optionsJson = null;
-    if(type === 'choice' && opts) {
-      optionsJson = JSON.stringify(opts.split(',').map(s => s.trim()));
-    }
+    // 1. PROMPT UNTUK AI
+    let promptText = `Anda adalah seorang ahli analisis risiko, perencanaan event, dan konsultan keselamatan. 
+Tugas Anda adalah membuat LAPORAN RESMI HASIL OBSERVASI VENUE berdasarkan data lapangan di bawah ini.
 
-    const { error } = await supabaseClient.from('questions').insert([{
-      aspect: aspek, sub_aspect: sub, code: code, question_text: text, type: type, options: optionsJson
-    }]);
+ATURAN FORMAT LAPORAN:
+1. Buat Judul Laporan yang formal.
+2. Sertakan Ringkasan Eksekutif (Executive Summary).
+3. Buat sub-bab analisis untuk setiap Aspek (Energizing, Tracking, dll). Tuliskan temuan kritisnya.
+4. Buat Tabel Matriks Risiko (Kolom: Identifikasi Risiko, Tingkat Keparahan, Rencana Preventif/Mitigasi, Rencana Kontingensi/Darurat).
+5. Berikan Rekomendasi Perlengkapan Tambahan yang spesifik.
+6. Berikan Kesimpulan dan Saran untuk pengambilan keputusan.
+7. Gunakan bahasa Indonesia yang baku, formal, dan profesional (siap dipresentasikan ke pimpinan). Gunakan format Markdown yang rapi (Heading, Bold, Bullet points, dan Tabel) agar mudah dicopy-paste ke Microsoft Word.
 
-    if(error) alert("Gagal: " + error.message);
-    else { alert("Soal ditambahkan!"); loadQuestionsTable(); }
+Berikut adalah data observasi mentahnya:
+--------------------------------------------------\n\n`;
+
+    // 2. HTML UNTUK FILE WORD
+    let wordHtml = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Laporan Observasi ASR</title>
+        <style>body { font-family: Arial, sans-serif; } h2 { color: #123D52; border-bottom: 2px solid #26A6B2; padding-bottom: 5px; } table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 11pt; } th, td { border: 1px solid #999; padding: 8px; text-align: left; vertical-align: top; } th { background-color: #e9ecef; font-weight: bold; }</style>
+        </head><body>
+        <h1 style="text-align:center; color:#123D52;">LAPORAN HASIL OBSERVASI VENUE ASR</h1>
+        <p style="text-align:center; color:#666;">Dicetak pada: ${new Date().toLocaleString('id-ID')}</p>
+        <hr style="border:1px solid #123D52; margin-bottom:20px;"/>
+    `;
+
+    const users = [...new Set(data.map(d => d.username))];
+
+    // Looping Data untuk AI & Word
+    users.forEach(user => {
+        wordHtml += `<h2>Petugas: ${user}</h2>`;
+        const userResps = data.filter(d => d.username === user);
+        
+        userResps.forEach(resp => {
+            wordHtml += `<h3>Aspek: ${resp.aspect}</h3>`;
+            wordHtml += `<table><tr><th width="15%">Kode</th><th width="45%">Pertanyaan</th><th width="40%">Jawaban Pengamatan</th></tr>`;
+            
+            promptText += `[PETUGAS: ${user}]\nAspek: ${resp.aspect}\n`;
+
+            const aspectQs = allQuestions.filter(q => q.aspect === resp.aspect);
+            aspectQs.forEach(q => {
+                const ans = resp.answers[q.code];
+                if(ans && ans.trim() !== '') {
+                    wordHtml += `<tr><td>${q.code}</td><td>${q.question_text}</td><td>${ans}</td></tr>`;
+                    promptText += `- ${q.code} (${q.question_text}): ${ans}\n`;
+                }
+            });
+            
+            if(resp.answers._notes && resp.answers._notes.length > 0) {
+                const notesStr = resp.answers._notes.join(' | ');
+                wordHtml += `<tr><td colspan="3"><i>Catatan Tambahan: ${notesStr}</i></td></tr>`;
+                promptText += `- Catatan Tambahan: ${notesStr}\n`;
+            }
+            wordHtml += `</table>`;
+            promptText += `\n`;
+        });
+    });
+
+    wordHtml += `</body></html>`;
+
+    // Tampilkan ke layar
+    generatedWordHTML = wordHtml;
+    document.getElementById('ai-result').innerText = promptText;
+    document.getElementById('ai-result-wrap').classList.remove('hidden');
   }
 
-  async function delQ(id) {
-    if(!confirm("Yakin hapus soal ini?")) return;
-    await supabaseClient.from('questions').delete().eq('id', id);
-    loadQuestionsTable();
+  function copyToClipboard() {
+    const text = document.getElementById('ai-result').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        showToast("Prompt berhasil dicopy! Silakan Paste di ChatGPT/Gemini.");
+    }).catch(err => alert("Gagal copy: " + err));
   }
 
-  function copyForAI() {
-      supabaseClient.from('responses').select('*').then(({data}) => {
-          let textToCopy = "Berikut adalah hasil survey venue ASR. Tolong analisis dan buatkan kesimpulan, temuan kritis, serta rekomendasi:\n\n";
-          data.forEach((r, i) => {
-              textToCopy += `Responden ${i+1} (${r.username}) - Aspek: ${r.aspect || 'Semua'}:\n`;
-              for (const [key, value] of Object.entries(r.answers)) {
-                  if(value) textToCopy += `- [${key}] ${value}\n`;
-              }
-              textToCopy += "\n";
-          });
-          navigator.clipboard.writeText(textToCopy).then(() => {
-              alert("Data berhasil disalin! Silakan Paste (Ctrl+V) ke ChatGPT atau Gemini.");
-          }).catch(err => { alert("Gagal menyalin data."); });
-      });
+  function downloadWord() {
+      if(!generatedWordHTML) { alert("Silakan klik 'Generate Prompt' terlebih dahulu."); return; }
+      
+      // Trik Bungkus HTML menjadi file .doc
+      const blob = new Blob(['\ufeff', generatedWordHTML], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_ASR_${Date.now()}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File Word berhasil diunduh!");
+  }
+
+  // ==========================================
+  // GENERATE PDF REKAP
+  // ==========================================
+  function generatePDF() {
+    const data = getFilteredData('pdf');
+    if (data.length === 0) { alert("Tidak ada data yang sesuai filter."); return; }
+
+    let content = [];
+    content.push({ text: 'LAPORAN REKAPITULASI OBSERVASI VENUE ASR', fontSize: 18, bold: true, alignment: 'center', margin: [0,0,0,15] });
+
+    const users = [...new Set(data.map(d => d.username))];
+
+    users.forEach(user => {
+        content.push({ text: `PETUGAS: ${user.toUpperCase()}`, fontSize: 14, bold: true, color: '#123D52', margin: [0, 15, 0, 5] });
+        content.push({ canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 2, lineColor: '#26A6B2' }] });
+        content.push({ text: '', margin: [0, 5, 0, 5] });
+
+        const userResps = data.filter(d => d.username === user);
+        userResps.forEach(resp => {
+            content.push({ text: `Aspek: ${resp.aspect}`, fontSize: 12, bold: true, margin: [10, 10, 0, 5] });
+            
+            const aspectQs = allQuestions.filter(q => q.aspect === resp.aspect);
+            aspectQs.forEach(q => {
+                const ans = resp.answers[q.code];
+                if(ans && ans.trim() !== '') {
+                    content.push({ text: `${q.code}. ${q.question_text}`, fontSize: 10, bold: true, margin: [15, 5, 0, 2] });
+                    content.push({ text: `Jawaban: ${ans}`, fontSize: 10, margin: [25, 0, 0, 5] });
+                }
+            });
+            
+            if(resp.answers._notes && resp.answers._notes.length > 0) {
+                content.push({ text: `Catatan: ${resp.answers._notes.join(' | ')}`, fontSize: 10, italics: true, margin: [15, 5, 0, 5] });
+            }
+        });
+    });
+
+    const docDef = { content: content, defaultStyle: { font: 'Roboto' } };
+    
+    pdfMake.createPdf(docDef).getBlob((blob) => {
+        currentPdfBlob = blob;
+        const url = URL.createObjectURL(blob);
+        document.getElementById('pdf-frame').src = url;
+        document.getElementById('pdf-modal').classList.remove('hidden');
+    });
+  }
+
+  function downloadPDF() {
+      if(!currentPdfBlob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(currentPdfBlob);
+      a.download = `Rekap_Laporan_ASR_${Date.now()}.pdf`;
+      a.click();
+  }
+
+  // ==========================================
+  // FUNGSI PENDUKUNG
+  // ==========================================
+  function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
   }
 
   function logout() {
