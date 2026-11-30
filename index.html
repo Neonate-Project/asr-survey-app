@@ -5,34 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123D52">
 <title>ASR Survey App - Beta</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- Library untuk membuat PDF Teks Asli -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 <style>
 :root{--navy:#123D52;--navy2:#1D5668;--cyan:#26A6B2;--cyan2:#DDF4F3;--gold:#D5A24A;--orange1:#FF9800;--orange2:#F57C00;--bg:#F2F6F7;--ink:#20343D;--muted:#71838A;--line:#E2EAEC;--shadow:0 8px 24px rgba(18,61,82,.08)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}button{cursor:pointer}
 .hidden{display:none!important}
 .app{max-width:1120px;margin:auto;min-height:100vh;padding-bottom:100px;}
 
-/* --- GLASSMORPHISM HEADER --- */
+/* --- HEADER --- */
 .topbar{background:rgba(18, 61, 82, 0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;padding:15px 20px;position:sticky;top:0;z-index:1000;box-shadow:0 4px 16px rgba(0,0,0,0.1);border-bottom:1px solid rgba(255,255,255,0.1);transition:0.3s;}
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;letter-spacing:.2px}.brand small{display:block;font-weight:500;font-size:11px;opacity:.72;letter-spacing:1.4px;margin-top:3px}
 .iconbtn{border:1px solid #ffffff35;background:#ffffff12;color:white;border-radius:12px;padding:9px 12px;transition:0.2s;}
 .iconbtn:hover{background:#ffffff25;}
 main{padding:20px 16px;max-width:900px;margin:auto}
 
-/* --- LOGIN GLASSMORPHISM --- */
+/* --- LOGIN --- */
 .loginwrap{min-height:100vh;display:grid;place-items:center;padding:22px;background: linear-gradient(rgba(5,25,31,.4), rgba(5,25,31,.4)), url('background.jpg') center/cover no-repeat; background-color: var(--navy);}
-.login{width:min(420px,100%);background:rgba(18, 61, 82, 0.25);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,0.15);border-radius:24px;padding:30px 25px;box-shadow:0 25px 60px rgba(0,0,0,0.4);color:#fff;}
+.login{width:min(420px,100%);background:rgba(18, 61, 82, 0.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.15);border-radius:24px;padding:30px 25px;box-shadow:0 25px 60px rgba(0,0,0,0.4);color:#fff;}
 .login h1{font-size:24px;text-align:center;margin-top:0;margin-bottom:5px;color:#fff;}
 .login .field{margin:18px 0;}
 .login .field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px;color:#e0f0f2;}
 .login select, .login input{width:100%;padding:14px;border-radius:12px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.3);color:#fff;outline:none;font-size:15px;transition:0.2s;}
 .login select:focus, .login input:focus{background:rgba(255,255,255,0.2);border-color:var(--cyan);}
 .login select option{color:#333;background:#fff;}
-
-/* Tombol Login Pipih & Tanpa Glow */
 .login .btn-login{width:100%;margin-top:15px;padding:10px 15px;border-radius:10px;border:0;background:linear-gradient(135deg,var(--orange1),var(--orange2));color:#fff;font-weight:900;font-size:15px;letter-spacing:0.5px;box-shadow:0 4px 10px rgba(0,0,0,0.15);transition:0.2s;}
 .login .btn-login:hover{transform:translateY(-2px);box-shadow:0 6px 15px rgba(0,0,0,0.2);}
-
 .login .disclaimer{text-align:center;font-size:11px;color:rgba(255,255,255,0.7);margin-top:25px;line-height:1.4;border-top:1px solid rgba(255,255,255,0.15);padding-top:15px;}
 .danger{color:#ff8a8a;text-align:center;margin-top:10px;font-size:12px;font-weight:bold;}
 
@@ -68,18 +67,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 .progress-bar-bg {flex:1; height:8px; background:var(--line); border-radius:4px; margin:0 15px; overflow:hidden;}
 .progress-bar-fill {height:100%; background:var(--cyan); width:0%; transition:width 0.3s ease;}
 
-#current-aspect-title {
-    text-align: right;
-    font-size: 26px;
-    font-weight: 900;
-    margin-bottom: 25px;
-    margin-top: 10px;
-    background: linear-gradient(90deg, var(--navy), var(--cyan));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    text-fill-color: transparent;
-}
+#current-aspect-title {text-align: right; font-size: 26px; font-weight: 900; margin-bottom: 25px; margin-top: 10px; background: linear-gradient(90deg, var(--navy), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-fill-color: transparent;}
 
 .sub-aspect-grid {display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:25px;}
 @media(min-width:700px){ .sub-aspect-grid {gap:20px;} }
@@ -147,7 +135,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 .toast {position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px); background:#26A6B2; color:#fff; padding:14px 28px; border-radius:30px; font-size:14px; font-weight:bold; box-shadow:0 10px 30px rgba(38,166,178,0.4); z-index:1000; opacity:0; transition:all 0.3s; pointer-events:none;}
 .toast.show {opacity:1; transform:translateX(-50%) translateY(0);}
 
-/* --- MODAL PDF PREVIEW --- */
+/* --- MODAL PREVIEW PDF --- */
 .modal {position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:2000; display:flex; justify-content:center; align-items:center; backdrop-filter: blur(5px);}
 .modal.hidden {display:none!important;}
 .modal-content {background:#fff; border-radius:15px; width:90%; max-width:800px; height:90vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,0.5); overflow:hidden;}
@@ -156,23 +144,17 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 .modal-header button {background:none; border:none; font-size:24px; color:#fff; cursor:pointer;}
 .modal-body {flex:1; padding:0; background:#f9f9f9; position:relative; overflow:hidden;}
 #pdf-preview-frame {width:100%; height:100%; border:none;}
+
+/* Spinner */
 .spinner-wrap {position:absolute; top:0; left:0; width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; background:#fff; z-index:10;}
 .spinner {width:50px; height:50px; border:5px solid #f3f3f3; border-top:5px solid var(--cyan); border-radius:50%; animation:spin 1s linear infinite; margin-bottom:15px;}
 @keyframes spin {0% { transform:rotate(0deg); } 100% { transform:rotate(360deg); }}
-.modal-footer {padding:15px 20px; display:flex; justify-content:flex-end; gap:10px; background:#fff; border-top:1px solid #eee;}
-.btn-download {background:var(--cyan); color:#fff; padding:10px 20px; border-radius:8px; font-weight:bold; border:none; text-decoration:none; display:flex; align-items:center; gap:8px; cursor:pointer;}
-.btn-close {background:#eee; color:#333; padding:10px 20px; border-radius:8px; font-weight:bold; border:none; cursor:pointer;}
 
-/* PDF Template (Disembunyikan off-screen) */
-#pdf-template { position: absolute; left: -9999px; top: 0; width: 210mm; background: #fff; padding: 20px; box-sizing: border-box; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; line-height: 1.6; }
-.pdf-header { text-align: center; border-bottom: 2px solid #123D52; padding-bottom: 20px; margin-bottom: 30px; }
-.pdf-header h1 { margin: 0 0 10px 0; color: #123D52; font-size: 24px; }
-.pdf-header p { margin: 5px 0; color: #444; font-size: 13px; }
-.pdf-section { margin-bottom: 25px; page-break-inside: avoid; }
-.pdf-section-title { font-size: 16px; font-weight: bold; color: #123D52; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 15px; }
-.pdf-q-item { margin-bottom: 15px; page-break-inside: avoid; }
-.pdf-q-text { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
-.pdf-q-answer { font-size: 13px; color: #444; padding-left: 10px; border-left: 2px solid #26A6B2; }
+/* 3 Tombol Aksi Modal */
+.modal-footer {padding:15px 20px; display:flex; justify-content:flex-end; gap:10px; background:#fff; border-top:1px solid #eee; flex-wrap:wrap;}
+.btn-download {background:var(--cyan); color:#fff; padding:10px 20px; border-radius:8px; font-weight:bold; border:none; text-decoration:none; display:flex; align-items:center; gap:8px; cursor:pointer;}
+.btn-wa {background:#25D366; color:#fff; padding:10px 20px; border-radius:8px; font-weight:bold; border:none; text-decoration:none; display:flex; align-items:center; gap:8px; cursor:pointer;}
+.btn-cancel {background:#eee; color:#333; padding:10px 20px; border-radius:8px; font-weight:bold; border:none; cursor:pointer;}
 </style>
 </head>
 <body>
@@ -290,16 +272,16 @@ main{padding:20px 16px;max-width:900px;margin:auto}
          <div class="spinner"></div>
          <p style="font-weight:bold; color:var(--navy);">Menyiapkan Laporan... (Mohon Tunggu)</p>
       </div>
+      <!-- Iframe akan memuat file PDF dari Blob URL -->
       <iframe id="pdf-preview-frame" class="hidden"></iframe>
     </div>
     <div class="modal-footer">
       <button id="pdf-download-btn" class="btn-download hidden" onclick="downloadPDF()">⬇ Download PDF</button>
-      <button class="btn-close" onclick="closePdfModal()">Tutup</button>
+      <button id="pdf-wa-btn" class="btn-wa hidden" onclick="shareToWA()">💬 Kirim via WA</button>
+      <button class="btn-cancel" onclick="closePdfModal()">Batal</button>
     </div>
   </div>
 </div>
-
-<div id="pdf-template"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -330,7 +312,8 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   let surveyMeta = { date: '', location: '', isLocked: false };
   let persistTimer = null;
   const svgCache = {};
-  let currentPdfBlobUrl = null;
+  let currentPdfBlob = null; // Menyimpan file Blob PDF
+  let currentPdfUrl = null;  // Menyimpan URL Blob PDF
 
   function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   
@@ -339,7 +322,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       return String(str).toLowerCase().replace(/[^a-z0-9]/g, '');
   }
 
-  // Fungsi Pencocokan Sub-Aspek Berbasis Huruf Depan
   function isSameSubAspect(dbSub, tabSub) {
       if (!dbSub || !tabSub) return false;
       const getPrefix = (str) => {
@@ -822,10 +804,18 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     }
   }
 
-  // --- LOGIKA PDF PREVIEW & DOWNLOAD ---
+  // ==========================================
+  // PEMBUATAN PDF DENGAN PDFMAKE (TEKS MURNI)
+  // ==========================================
+  
   function closePdfModal() {
       document.getElementById('pdf-modal').classList.add('hidden');
       document.getElementById('pdf-preview-frame').src = '';
+      if (currentPdfUrl) {
+          URL.revokeObjectURL(currentPdfUrl); // Bersihkan memori
+          currentPdfUrl = null;
+          currentPdfBlob = null;
+      }
   }
 
   async function preparePDF() {
@@ -836,85 +826,111 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     document.getElementById('pdf-loading').classList.remove('hidden');
     document.getElementById('pdf-preview-frame').classList.add('hidden');
     document.getElementById('pdf-download-btn').classList.add('hidden');
+    document.getElementById('pdf-wa-btn').classList.add('hidden');
 
     try {
       const { data: responses, error } = await supabaseClient.from('responses').select('*').eq('username', currentUser.username);
       if (error) throw error;
 
-      let html = `<div class="pdf-header"><h1>Laporan Hasil Observasi ASR</h1><p>Responden: <strong>${escHtml(currentUser.username)}</strong></p><p>Tanggal Survey: ${new Date(surveyMeta.date).toLocaleDateString('id-ID', {year:'numeric', month:'long', day:'numeric'})} | Lokasi: ${escHtml(surveyMeta.location)}</p><p>Dicetak pada: ${new Date().toLocaleString('id-ID')}</p></div>`;
+      // Susun struktur data (JSON) khusus untuk pdfmake
+      const content = [];
+      
+      // 1. Header Laporan
+      content.push({ text: 'LAPORAN HASIL OBSERVASI ASR', fontSize: 18, bold: true, alignment: 'center', margin: [0, 0, 0, 5] });
+      content.push({ text: '------------------------------------------------------------', alignment: 'center', margin: [0, 0, 0, 15] });
+      
+      // 2. Info Responden
+      const printDate = new Date().toLocaleString('id-ID');
+      const surveyDate = new Date(surveyMeta.date).toLocaleDateString('id-ID', {year:'numeric', month:'long', day:'numeric'});
+      
+      content.push({
+          columns: [
+              { text: `Nama Petugas : ${currentUser.username}`, width: '*' },
+              { text: `Tanggal Survey : ${surveyDate}`, width: '*' }
+          ],
+          margin: [0, 0, 0, 5]
+      });
+      content.push({ text: `Lokasi Survey : ${surveyMeta.location}`, margin: [0, 0, 0, 5] });
+      content.push({ text: `Dicetak Pada : ${printDate}`, margin: [0, 0, 0, 15] });
+      content.push({ text: '============================================================', alignment: 'center', margin: [0, 0, 0, 20] });
 
+      // 3. Isi Survey (Looping per Aspek)
       const uniqueAspects = [...new Set(allQuestions.map(q => q.aspect))];
       let hasAnyAnswers = false;
 
       uniqueAspects.forEach(aspectName => {
         const resp = responses.find(r => r.aspect === aspectName);
-        html += `<div class="pdf-section"><div class="pdf-section-title">${escHtml(aspectName)}</div>`;
-        
         const aspectQs = allQuestions.filter(q => q.aspect === aspectName);
-        let sectionHtml = '';
         
-        if (resp && resp.answers) {
-            aspectQs.forEach(q => {
-              const ans = resp.answers[q.code];
-              if (ans && ans.trim() !== '') {
-                hasAnyAnswers = true;
-                sectionHtml += `<div class="pdf-q-item"><div class="pdf-q-text">${escHtml(q.question_text)}</div><div class="pdf-q-answer">${escHtml(ans)}</div></div>`;
-              }
+        content.push({ text: aspectName.toUpperCase(), fontSize: 14, bold: true, margin: [0, 15, 0, 5] });
+        content.push({ text: '------------------------------------------------------------------------------------------', margin: [0, 0, 0, 10] });
+
+        let aspectHasAnswer = false;
+
+        // Pertanyaan
+        aspectQs.forEach(q => {
+          const ans = resp && resp.answers ? resp.answers[q.code] : null;
+          if (ans && ans.trim() !== '') {
+            aspectHasAnswer = true;
+            hasAnyAnswers = true;
+            content.push({ text: `${q.code}. ${q.question_text}`, bold: true, fontSize: 11, margin: [0, 5, 0, 2] });
+            content.push({ text: `Jawaban: ${ans}`, fontSize: 11, margin: [10, 0, 0, 10] });
+          }
+        });
+
+        // Catatan
+        if (resp && resp.answers && resp.answers._notes && resp.answers._notes.length > 0) {
+            let notesAdded = false;
+            resp.answers._notes.forEach(note => {
+                if (note.trim() !== '') {
+                    if (!notesAdded) {
+                        content.push({ text: `Catatan Tambahan:`, bold: true, fontSize: 11, margin: [0, 5, 0, 2] });
+                        notesAdded = true;
+                        aspectHasAnswer = true;
+                        hasAnyAnswers = true;
+                    }
+                    content.push({ text: `- ${note}`, fontSize: 11, margin: [10, 0, 0, 2] });
+                }
             });
         }
 
-        if (sectionHtml !== '') {
-            html += sectionHtml;
-        } else {
-            html += `<div class="pdf-q-answer" style="color:#aaa; font-style:italic; border-left-color:#ddd;">Belum ada jawaban di aspek ini.</div>`;
+        if (!aspectHasAnswer) {
+            content.push({ text: `(Belum ada jawaban di aspek ini)`, italics: true, fontSize: 10, margin: [10, 5, 0, 10] });
         }
-
-        if (resp && resp.answers && resp.answers._notes && resp.answers._notes.length > 0) {
-          let hasNotes = false;
-          let notesHtml = `<h4 style="margin: 10px 0 5px 0; font-size: 14px; color: #555;">Catatan Tambahan</h4>`;
-          resp.answers._notes.forEach((note, i) => {
-            if(note.trim() !== '') {
-                hasNotes = true;
-                hasAnyAnswers = true;
-                notesHtml += `<div class="pdf-q-answer" style="margin-bottom:5px;">${i+1}. ${escHtml(note)}</div>`;
-            }
-          });
-          if(hasNotes) html += notesHtml;
-        }
-        html += `</div>`;
       });
 
       if (!hasAnyAnswers) {
-          html += `<div style="text-align:center; color:#888; margin-top:50px; font-style:italic;">Petugas belum mengisi jawaban apapun.</div>`;
+          content.push({ text: `\nPetugas belum mengisi jawaban apapun.`, italics: true, alignment: 'center', margin: [0, 20, 0, 0] });
       }
 
-      html += `<div style="text-align: center; margin-top: 40px; font-size: 11px; color: #aaa;">Dicetak melalui ASR Survey App (Beta)</div>`;
-      
-      const template = document.getElementById('pdf-template');
-      template.innerHTML = html;
-      
-      // Jeda 2 Detik penuh agar render HTML sempurna
-      await new Promise(r => setTimeout(r, 2000)); 
+      content.push({ text: '\n\nDokumen ini digenerate otomatis oleh ASR Survey App (Beta).', fontSize: 9, alignment: 'center', color: 'gray' });
 
-      const opt = { 
-          margin: [15, 15, 15, 15], 
-          filename: `Laporan_Survey_${currentUser.username}.pdf`, 
-          image: { type: 'jpeg', quality: 0.98 }, 
-          html2canvas: { scale: 1, useCORS: true, letterRendering: true }, 
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
+      // 4. Konfigurasi Dokumen PDF
+      const docDefinition = {
+          pageSize: 'A4',
+          pageMargins: [40, 40, 40, 40],
+          content: content,
+          defaultStyle: {
+              font: 'Helvetica',
+              color: 'black'
+          }
       };
-      
-      // Render ke Blob URL untuk preview
-      currentPdfBlobUrl = await html2pdf().set(opt).from(template).outputPdf('bloburl');
-      
-      // Tampilkan di Iframe
-      const iframe = document.getElementById('pdf-preview-frame');
-      iframe.src = currentPdfBlobUrl;
-      
-      // Sembunyikan Spinner, Munculkan Iframe & Tombol Download
-      document.getElementById('pdf-loading').classList.add('hidden');
-      iframe.classList.remove('hidden');
-      document.getElementById('pdf-download-btn').classList.remove('hidden');
+
+      // 5. Generate PDF via pdfmake
+      pdfMake.createPdf(docDefinition).getBlob((blob) => {
+          currentPdfBlob = blob;
+          currentPdfUrl = URL.createObjectURL(blob);
+          
+          // Tampilkan di Iframe Preview
+          const iframe = document.getElementById('pdf-preview-frame');
+          iframe.src = currentPdfUrl;
+          
+          // Tampilkan Tombol
+          document.getElementById('pdf-loading').classList.add('hidden');
+          iframe.classList.remove('hidden');
+          document.getElementById('pdf-download-btn').classList.remove('hidden');
+          document.getElementById('pdf-wa-btn').classList.remove('hidden');
+      });
 
     } catch (err) {
       alert("Gagal membuat PDF: " + err.message);
@@ -922,14 +938,38 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     }
   }
 
+  // Fungsi Download Biasa (Save to HP)
   function downloadPDF() {
-      if (!currentPdfBlobUrl) return;
+      if (!currentPdfBlob) return;
+      const fileName = `Laporan_Survey_${currentUser.username}.pdf`;
       const a = document.createElement('a');
-      a.href = currentPdfBlobUrl;
-      a.download = `Laporan_Survey_${currentUser.username}.pdf`;
+      a.href = currentPdfUrl;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+  }
+
+  // Fungsi Share ke WA (via Web Share API)
+  async function shareToWA() {
+      if (!currentPdfBlob) return;
+      
+      try {
+          const fileName = `Laporan_Survey_${currentUser.username}.pdf`;
+          const file = new File([currentPdfBlob], fileName, { type: 'application/pdf' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                  files: [file],
+                  title: 'Laporan Survey ASR',
+                  text: 'Berikut adalah laporan hasil observasi ASR.'
+              });
+          } else {
+              alert("Browser/HP Anda belum mendukung fitur Share File langsung. Silakan klik tombol 'Download PDF' lalu kirim file-nya secara manual ke WhatsApp.");
+          }
+      } catch (error) {
+          console.error('Error sharing:', error);
+      }
   }
 
   function handleLogout() {
