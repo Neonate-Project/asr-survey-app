@@ -312,8 +312,8 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   let surveyMeta = { date: '', location: '', isLocked: false };
   let persistTimer = null;
   const svgCache = {};
-  let currentPdfBlob = null; // Menyimpan file Blob PDF
-  let currentPdfUrl = null;  // Menyimpan URL Blob PDF
+  let currentPdfBlob = null; 
+  let currentPdfUrl = null;  
 
   function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   
@@ -812,7 +812,7 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       document.getElementById('pdf-modal').classList.add('hidden');
       document.getElementById('pdf-preview-frame').src = '';
       if (currentPdfUrl) {
-          URL.revokeObjectURL(currentPdfUrl); // Bersihkan memori
+          URL.revokeObjectURL(currentPdfUrl); 
           currentPdfUrl = null;
           currentPdfBlob = null;
       }
@@ -911,26 +911,33 @@ main{padding:20px 16px;max-width:900px;margin:auto}
           pageMargins: [40, 40, 40, 40],
           content: content,
           defaultStyle: {
-              font: 'Helvetica',
+              font: 'Roboto', // <--- INI KUNCI PERBAIKANNYA (Jangan diganti Helvetica)
               color: 'black'
           }
       };
 
-      // 5. Generate PDF via pdfmake
-      pdfMake.createPdf(docDefinition).getBlob((blob) => {
-          currentPdfBlob = blob;
-          currentPdfUrl = URL.createObjectURL(blob);
-          
-          // Tampilkan di Iframe Preview
-          const iframe = document.getElementById('pdf-preview-frame');
-          iframe.src = currentPdfUrl;
-          
-          // Tampilkan Tombol
-          document.getElementById('pdf-loading').classList.add('hidden');
-          iframe.classList.remove('hidden');
-          document.getElementById('pdf-download-btn').classList.remove('hidden');
-          document.getElementById('pdf-wa-btn').classList.remove('hidden');
+      // 5. Generate PDF via pdfmake (Dibungkus Promise agar error ketahuan)
+      const generatePdfPromise = new Promise((resolve, reject) => {
+          try {
+              pdfMake.createPdf(docDefinition).getBlob((blob) => {
+                  currentPdfBlob = blob;
+                  currentPdfUrl = URL.createObjectURL(blob);
+                  
+                  const iframe = document.getElementById('pdf-preview-frame');
+                  iframe.src = currentPdfUrl;
+                  
+                  document.getElementById('pdf-loading').classList.add('hidden');
+                  iframe.classList.remove('hidden');
+                  document.getElementById('pdf-download-btn').classList.remove('hidden');
+                  document.getElementById('pdf-wa-btn').classList.remove('hidden');
+                  resolve();
+              });
+          } catch (err) {
+              reject(err);
+          }
       });
+
+      await generatePdfPromise;
 
     } catch (err) {
       alert("Gagal membuat PDF: " + err.message);
