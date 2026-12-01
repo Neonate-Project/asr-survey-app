@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123D52">
 <title>ASR Survey App - Beta</title>
-<!-- Library untuk membuat PDF Teks Asli -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 <style>
@@ -55,7 +54,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 .aspect-card:hover {transform:translateY(-5px); box-shadow:0 10px 25px rgba(38,166,178,0.15); border-color:var(--cyan);}
 .aspect-locked {opacity: 0.5; pointer-events: none; filter: grayscale(1);}
 
-/* Progress Ring */
 .ring-container {position:relative; width: 90px; height: 90px; margin-bottom:12px; display:flex; align-items:center; justify-content:center; border-radius:50%; background: conic-gradient(var(--cyan) 0%, var(--line) 0%); transition: 0.5s ease;}
 .ring-inner {width: 76px; height: 76px; background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center;}
 .aspect-icon-img {width: 50px; height: 50px; object-fit: contain;}
@@ -145,12 +143,10 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 .modal-body {flex:1; padding:0; background:#f9f9f9; position:relative; overflow:hidden;}
 #pdf-preview-frame {width:100%; height:100%; border:none;}
 
-/* Spinner */
 .spinner-wrap {position:absolute; top:0; left:0; width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; background:#fff; z-index:10;}
 .spinner {width:50px; height:50px; border:5px solid #f3f3f3; border-top:5px solid var(--cyan); border-radius:50%; animation:spin 1s linear infinite; margin-bottom:15px;}
 @keyframes spin {0% { transform:rotate(0deg); } 100% { transform:rotate(360deg); }}
 
-/* 3 Tombol Aksi Modal */
 .modal-footer {padding:15px 20px; display:flex; justify-content:flex-end; gap:10px; background:#fff; border-top:1px solid #eee; flex-wrap:wrap;}
 .btn-download {background:var(--cyan); color:#fff; padding:10px 20px; border-radius:8px; font-weight:bold; border:none; text-decoration:none; display:flex; align-items:center; gap:8px; cursor:pointer;}
 .btn-wa {background:#25D366; color:#fff; padding:10px 20px; border-radius:8px; font-weight:bold; border:none; text-decoration:none; display:flex; align-items:center; gap:8px; cursor:pointer;}
@@ -172,9 +168,10 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     
     <div class="field">
       <label>Nama Petugas</label>
-      <select id="username">
+      <select id="username" onchange="toggleManualInput()">
         <option value="">Memuat data...</option>
       </select>
+      <input type="text" id="username-manual" class="hidden" placeholder="Ketik username manual..." style="margin-top:10px;">
     </div>
     <div class="field">
       <label>Password</label>
@@ -183,6 +180,10 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     
     <button class="btn-login" id="loginBtn" onclick="handleLogin()">Login</button>
     <p id="login-msg" class="danger"></p>
+
+    <div style="text-align: center; margin-top: 15px;">
+        <a href="#" onclick="showManualLogin(event)" style="color: #DDF4F3; font-size: 12px; text-decoration: underline;">Login Lainnya</a>
+    </div>
 
     <div class="disclaimer">
       <strong>Versi Beta</strong> - ASR Human Capital Partner.<br>
@@ -272,7 +273,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
          <div class="spinner"></div>
          <p style="font-weight:bold; color:var(--navy);">Menyiapkan Laporan... (Mohon Tunggu)</p>
       </div>
-      <!-- Iframe akan memuat file PDF dari Blob URL -->
       <iframe id="pdf-preview-frame" class="hidden"></iframe>
     </div>
     <div class="modal-footer">
@@ -365,13 +365,47 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     } catch(e) {}
   }
 
+  // ==========================================
+  // LOGIN LOGIC & MANUAL INPUT
+  // ==========================================
+  function toggleManualInput() {
+      const select = document.getElementById('username');
+      const manualInput = document.getElementById('username-manual');
+      if (select.value === 'manual') {
+          manualInput.classList.remove('hidden');
+          manualInput.focus();
+      } else {
+          manualInput.classList.add('hidden');
+          manualInput.value = '';
+      }
+  }
+
+  function showManualLogin(e) {
+      e.preventDefault();
+      const select = document.getElementById('username');
+      
+      if (!select.querySelector('option[value="manual"]')) {
+          const opt = document.createElement('option');
+          opt.value = 'manual';
+          opt.textContent = '-- Ketik Manual --';
+          select.appendChild(opt);
+      }
+      
+      select.value = 'manual';
+      toggleManualInput();
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
       loadUsersDropdown();
       const savedUser = localStorage.getItem('asr_user');
       if (savedUser) {
           const user = JSON.parse(savedUser);
           if (user.role === 'admin') { window.location.href = 'admin.html'; return; }
-          currentUser = user;
+          
+          const { data: freshUser } = await supabaseClient.from('users').select('*').eq('username', user.username).single();
+          currentUser = freshUser || user;
+          if (!currentUser.jobdesc) currentUser.jobdesc = "Peserta Survey";
+          
           showApp();
       }
   });
@@ -389,7 +423,11 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   }
 
   async function handleLogin() {
-    const user = document.getElementById('username').value;
+    let user = document.getElementById('username').value;
+    if (user === 'manual') {
+        user = document.getElementById('username-manual').value.trim();
+    }
+    
     const pass = document.getElementById('password').value;
     const msg = document.getElementById('login-msg');
     const btn = document.getElementById('loginBtn');
@@ -402,8 +440,10 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     if (error || !data) { msg.innerText = "Password salah!"; } 
     else {
       msg.innerText = "";
-      currentUser = data;
-      localStorage.setItem('asr_user', JSON.stringify(data));
+      const userWithJob = { ...data, jobdesc: data.jobdesc || "Peserta Survey" };
+      currentUser = userWithJob;
+      localStorage.setItem('asr_user', JSON.stringify(userWithJob));
+      
       if (data.role === 'admin') { window.location.href = 'admin.html'; return; }
       showApp();
     }
@@ -467,7 +507,13 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     const btn = document.getElementById('meta-btn');
     btn.innerText = "Menyimpan..."; btn.disabled = true;
     const metaData = { date, location: loc };
-    const { error } = await supabaseClient.from('responses').insert([{ username: currentUser.username, aspect: '_metadata', answers: metaData }]);
+    const { error } = await supabaseClient.from('responses').insert([{ 
+        username: currentUser.username, 
+        aspect: '_metadata', 
+        answers: metaData,
+        survey_date: date,
+        location: loc
+    }]);
 
     if (error) {
       alert("Gagal menyimpan meta: " + error.message); btn.innerText = "Kunci Data"; btn.disabled = false;
@@ -821,7 +867,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
   async function preparePDF() {
     if (!surveyMeta.isLocked) { alert("Harap isi Tanggal & Lokasi Survey di Dashboard!"); return; }
     
-    // Tampilkan Modal & Spinner
     document.getElementById('pdf-modal').classList.remove('hidden');
     document.getElementById('pdf-loading').classList.remove('hidden');
     document.getElementById('pdf-preview-frame').classList.add('hidden');
@@ -832,14 +877,11 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       const { data: responses, error } = await supabaseClient.from('responses').select('*').eq('username', currentUser.username);
       if (error) throw error;
 
-      // Susun struktur data (JSON) khusus untuk pdfmake
       const content = [];
       
-      // 1. Header Laporan
       content.push({ text: 'LAPORAN HASIL OBSERVASI ASR', fontSize: 18, bold: true, alignment: 'center', margin: [0, 0, 0, 5] });
       content.push({ text: '------------------------------------------------------------', alignment: 'center', margin: [0, 0, 0, 15] });
       
-      // 2. Info Responden
       const printDate = new Date().toLocaleString('id-ID');
       const surveyDate = new Date(surveyMeta.date).toLocaleDateString('id-ID', {year:'numeric', month:'long', day:'numeric'});
       
@@ -854,7 +896,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       content.push({ text: `Dicetak Pada : ${printDate}`, margin: [0, 0, 0, 15] });
       content.push({ text: '============================================================', alignment: 'center', margin: [0, 0, 0, 20] });
 
-      // 3. Isi Survey (Looping per Aspek)
       const uniqueAspects = [...new Set(allQuestions.map(q => q.aspect))];
       let hasAnyAnswers = false;
 
@@ -867,7 +908,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 
         let aspectHasAnswer = false;
 
-        // Pertanyaan
         aspectQs.forEach(q => {
           const ans = resp && resp.answers ? resp.answers[q.code] : null;
           if (ans && ans.trim() !== '') {
@@ -878,7 +918,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
           }
         });
 
-        // Catatan
         if (resp && resp.answers && resp.answers._notes && resp.answers._notes.length > 0) {
             let notesAdded = false;
             resp.answers._notes.forEach(note => {
@@ -905,18 +944,16 @@ main{padding:20px 16px;max-width:900px;margin:auto}
 
       content.push({ text: '\n\nDokumen ini digenerate otomatis oleh ASR Survey App (Beta).', fontSize: 9, alignment: 'center', color: 'gray' });
 
-      // 4. Konfigurasi Dokumen PDF
       const docDefinition = {
           pageSize: 'A4',
           pageMargins: [40, 40, 40, 40],
           content: content,
           defaultStyle: {
-              font: 'Roboto', // <--- INI KUNCI PERBAIKANNYA (Jangan diganti Helvetica)
+              font: 'Roboto', 
               color: 'black'
           }
       };
 
-      // 5. Generate PDF via pdfmake (Dibungkus Promise agar error ketahuan)
       const generatePdfPromise = new Promise((resolve, reject) => {
           try {
               pdfMake.createPdf(docDefinition).getBlob((blob) => {
@@ -945,7 +982,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
     }
   }
 
-  // Fungsi Download Biasa (Save to HP)
   function downloadPDF() {
       if (!currentPdfBlob) return;
       const fileName = `Laporan_Survey_${currentUser.username}.pdf`;
@@ -957,7 +993,6 @@ main{padding:20px 16px;max-width:900px;margin:auto}
       document.body.removeChild(a);
   }
 
-  // Fungsi Share ke WA (via Web Share API)
   async function shareToWA() {
       if (!currentPdfBlob) return;
       
